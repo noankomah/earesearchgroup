@@ -33,7 +33,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         try:
-            data = json.loads(options["export_file"].read_text())
+            data = json.loads(options["export_file"].read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
             raise CommandError("Cannot read the JSON export.") from error
         if data.get("format") != "earg-legacy-v1" or not isinstance(data.get("tables"), dict):

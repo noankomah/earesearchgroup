@@ -1,7 +1,31 @@
+document.documentElement.classList.add("js-reveal");
+
 document.addEventListener("DOMContentLoaded", function () {
   const year = document.getElementById("year");
   if (year) {
     year.textContent = new Date().getFullYear();
+  }
+
+  const revealTargets = document.querySelectorAll(".reveal");
+  if (revealTargets.length) {
+    if ("IntersectionObserver" in window) {
+      const revealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+      revealTargets.forEach(function (target) {
+        revealObserver.observe(target);
+      });
+    } else {
+      revealTargets.forEach(function (target) {
+        target.classList.add("is-visible");
+      });
+    }
   }
 
   const slider = document.getElementById("heroSlider");

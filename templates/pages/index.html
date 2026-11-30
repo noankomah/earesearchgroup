@@ -9,7 +9,7 @@
 
   <meta name="description" content="{% editable 'index-meta-description' %}" />
 
-  <link rel="stylesheet" href="/static/assets/css/index.css?v=4">
+  <link rel="stylesheet" href="/static/assets/css/index.css?v=6">
 
   <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
   {% include "includes/seo.html" %}
@@ -71,7 +71,7 @@
     <section class="who-section">
       <div class="container who-grid">
 
-        <div class="who-content">
+        <div class="who-content reveal reveal-left">
           <h1 class="eyebrow">{% editable 'index-text-004' %}</h1>
 
           <p class="who-lead">
@@ -88,7 +88,7 @@
           </div>
         </div>
 
-        <div class="who-panel">
+        <div class="who-panel reveal reveal-right">
           <div class="who-panel-header">
             <span>{% editable 'index-text-011' %}</span>
 
@@ -123,13 +123,13 @@
     <!-- WHAT WE DO -->
     <section class="section muted">
       <div class="container">
-        <div class="section-heading">
+        <div class="section-heading reveal reveal-right">
           <h1 class="eyebrow">{% editable 'index-text-020' %}</h1>
           <h2>{% editable 'index-text-021' %}</h2>
         </div>
 
         <div class="card-grid four">
-          <article class="info-card">
+          <article class="info-card reveal">
             <span class="icon">{% editable 'index-text-022' %}</span>
             <h3>{% editable 'index-text-023' %}</h3>
             <p>
@@ -137,7 +137,7 @@
             </p>
           </article>
 
-          <article class="info-card">
+          <article class="info-card reveal">
             <span class="icon">{% editable 'index-text-025' %}</span>
             <h3>{% editable 'index-text-026' %}</h3>
             <p>
@@ -145,7 +145,7 @@
             </p>
           </article>
 
-          <article class="info-card">
+          <article class="info-card reveal">
             <span class="icon">{% editable 'index-text-028' %}</span>
             <h3>{% editable 'index-text-029' %}</h3>
             <p>
@@ -153,7 +153,7 @@
             </p>
           </article>
 
-          <article class="info-card">
+          <article class="info-card reveal">
             <span class="icon">{% editable 'index-text-031' %}</span>
             <h3>{% editable 'index-text-032' %}</h3>
             <p>
@@ -169,7 +169,7 @@
    <!-- LATEST NEWS AND PUBLICATIONS -->
     <section class="section">
       <div class="container">
-        <div class="section-heading row-heading">
+        <div class="section-heading row-heading reveal reveal-left">
           <div>
             <h1 class="eyebrow">{% editable 'index-text-034' %}</h1>
             <h2>{% editable 'index-text-035' %}</h2>
@@ -177,7 +177,7 @@
         </div>
 
         <div class="news-grid">
-          <article class="news-card">
+          <article class="news-card reveal">
             <p class="news-label">{% editable 'index-text-036' %}</p>
 
             <h3>{% editable 'index-text-037' %}</h3>
@@ -191,7 +191,7 @@
             </a>
           </article>
 
-          <article class="news-card">
+          <article class="news-card reveal">
             <p class="news-label">{% editable 'index-text-041' %}</p>
 
             <h3>{% editable 'index-text-042' %}</h3>
@@ -205,7 +205,7 @@
             </a>
           </article>
 
-          <article class="news-card">
+          <article class="news-card reveal">
             <p class="news-label">{% editable 'index-text-046' %}</p>
 
             <h3>{% editable 'index-text-047' %}</h3>
@@ -224,7 +224,7 @@
 
     <!-- NEWSLETTER -->
     <section class="newsletter-section">
-      <div class="container newsletter-box">
+      <div class="container newsletter-box reveal">
         <div>
           <p class="eyebrow">{% editable 'index-text-051' %}</p>
           <h2>{% editable 'index-text-052' %}</h2>
@@ -245,6 +245,6 @@
   <!-- FOOTER -->
   {% include "includes/footer.html" %}
 
-  <script src="/static/assets/js/index.js"></script>
+  <script src="/static/assets/js/index.js?v=3"></script>
 </body>
 </html>

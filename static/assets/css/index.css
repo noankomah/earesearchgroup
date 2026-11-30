@@ -478,6 +478,50 @@ input {
   color: var(--green-900);
 }
 
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1), transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js-reveal .reveal-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.js-reveal .reveal-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.card-grid .reveal:nth-child(2),
+.news-grid .reveal:nth-child(2) {
+  --reveal-delay: 140ms;
+}
+
+.card-grid .reveal:nth-child(3),
+.news-grid .reveal:nth-child(3) {
+  --reveal-delay: 280ms;
+}
+
+.card-grid .reveal:nth-child(4) {
+  --reveal-delay: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .reveal,
+  .js-reveal .reveal-left,
+  .js-reveal .reveal-right {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* WHAT WE DO */
 .card-grid {
   display: grid;

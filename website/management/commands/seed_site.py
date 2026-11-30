@@ -11,7 +11,7 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         source = Path(__file__).resolve().parents[2] / "data" / "initial_content.json"
-        data = json.loads(source.read_text())
+        data = json.loads(source.read_text(encoding="utf-8"))
         for row in data["blocks"]:
             ContentBlock.objects.get_or_create(key=row["key"], defaults={k: v for k, v in row.items() if k != "key"})
         # A database flag prevents reintroducing people/slides/menu items deliberately removed in admin.
