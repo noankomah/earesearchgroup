@@ -2499,3 +2499,95 @@ main:has(#contact-us:not([hidden])) {
   background: rgba(61, 108, 92, 0.12);
   border: 1px solid rgba(61, 108, 92, 0.35);
 }
+
+.about-reveal #who-we-are .reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1), transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.about-reveal #who-we-are .reveal-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.about-reveal #who-we-are .reveal-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+.about-reveal #who-we-are .reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.about-reveal #who-we-are .identity-grid .reveal:nth-child(2),
+.about-reveal #who-we-are .mission-grid .reveal:nth-child(2),
+.about-reveal #who-we-are .values-grid .reveal:nth-child(2) {
+  --reveal-delay: 140ms;
+}
+
+.about-reveal #who-we-are .values-grid .reveal:nth-child(3) {
+  --reveal-delay: 280ms;
+}
+
+.about-reveal #who-we-are .values-grid .reveal:nth-child(4) {
+  --reveal-delay: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-reveal #who-we-are .reveal,
+  .about-reveal #who-we-are .reveal-left,
+  .about-reveal #who-we-are .reveal-right {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.about-reveal #governing-board .reveal,
+.about-reveal #governing-board .reveal-children > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1), transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.about-reveal #governing-board .reveal-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+.about-reveal #governing-board .reveal.is-visible,
+.about-reveal #governing-board .reveal-children.is-visible > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.about-reveal #governing-board .reveal-children > *:nth-child(2) {
+  --reveal-delay: 140ms;
+}
+
+.about-reveal #governing-board .reveal-children > *:nth-child(3) {
+  --reveal-delay: 280ms;
+}
+
+.about-reveal #governing-board .reveal-children > *:nth-child(4) {
+  --reveal-delay: 420ms;
+}
+
+.about-reveal #governing-board .reveal-children > *:nth-child(5) {
+  --reveal-delay: 560ms;
+}
+
+.about-reveal #governing-board .reveal-children > *:nth-child(6) {
+  --reveal-delay: 700ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-reveal #governing-board .reveal,
+  .about-reveal #governing-board .reveal-right,
+  .about-reveal #governing-board .reveal-children > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

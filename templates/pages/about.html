@@ -9,7 +9,7 @@
 
   <meta name="description" content="{% editable 'about-meta-description' %}" />
 
-  <link rel="stylesheet" href="/static/assets/css/about.css?v=4">
+  <link rel="stylesheet" href="/static/assets/css/about.css?v=6">
 
   <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
   {% include "includes/seo.html" %}
@@ -82,7 +82,7 @@
       {% if not standalone_section or standalone_section == 'who-we-are' %}
       <section class="about-route{% if initial_route == 'who-we-are' %} is-active{% endif %}" id="who-we-are" data-route="who-we-are"{% if initial_route != 'who-we-are' %} hidden{% endif %}>
         <div class="container">
-          <div class="section-heading wide">
+          <div class="section-heading wide reveal reveal-left">
             <h1 class="eyebrow">{% editable 'about-text-002' %}</h1>
             <p>
               {% editable 'about-text-003' %}
@@ -90,7 +90,7 @@
           </div>
 
           <div class="identity-grid">
-            <article class="identity-card large" id="identiy-what-we-do">
+            <article class="identity-card large reveal reveal-left" id="identiy-what-we-do">
               <span>{% editable 'about-text-004' %}</span>
               <h3>{% editable 'about-text-005' %}</h3>
               <p>
@@ -98,7 +98,7 @@
               </p>
             </article>
 
-            <article class="identity-card large">
+            <article class="identity-card large reveal reveal-right">
               <span>{% editable 'about-text-007' %}</span>
               <h3>{% editable 'about-text-008' %}</h3>
               <p>
@@ -108,7 +108,7 @@
           </div>
 
           <div class="mission-grid">
-            <article class="mission-card">
+            <article class="mission-card reveal reveal-left">
               <span class="card-label">{% editable 'about-text-010' %}</span>
               <h3>{% editable 'about-text-011' %}</h3>
               <p>
@@ -116,7 +116,7 @@
               </p>
             </article>
 
-            <article class="mission-card dark">
+            <article class="mission-card dark reveal reveal-right">
               <span class="card-label">{% editable 'about-text-013' %}</span>
               <h3>{% editable 'about-text-014' %}</h3>
               <p>
@@ -126,28 +126,28 @@
           </div>
 
           <div class="values-block">
-            <div class="section-heading compact">
+            <div class="section-heading compact reveal reveal-right">
               <h1 class="eyebrow">{% editable 'about-text-016' %}</h1>
               <h3>{% editable 'about-text-017' %}</h3>
             </div>
 
             <div class="values-grid">
-              <article class="value-card">
+              <article class="value-card reveal">
                 <h3>{% editable 'about-text-018' %}</h3>
                 <p>{% editable 'about-text-019' %}</p>
               </article>
 
-              <article class="value-card">
+              <article class="value-card reveal">
                 <h3>{% editable 'about-text-020' %}</h3>
                 <p>{% editable 'about-text-021' %}</p>
               </article>
 
-              <article class="value-card">
+              <article class="value-card reveal">
                 <h3>{% editable 'about-text-022' %}</h3>
                 <p>{% editable 'about-text-023' %}</p>
               </article>
 
-              <article class="value-card">
+              <article class="value-card reveal">
                 <h3>{% editable 'about-text-024' %}</h3>
                 <p>{% editable 'about-text-025' %}</p>
               </article>
@@ -161,15 +161,15 @@
       {% if not standalone_section or standalone_section == 'governing-board' %}
       <section class="about-route{% if initial_route == 'governing-board' %} is-active{% endif %}" id="governing-board" data-route="governing-board"{% if initial_route != 'governing-board' %} hidden{% endif %}>
         <div class="container" id="gorvenment">
-          <div class="section-heading centered">
+          <div class="section-heading centered reveal">
             <h1>{% editable 'about-text-026' %}</h1>
             <p>
               {% editable 'about-text-027' %}
             </p>
           </div>
 
-          <div class="board-grid board-five" aria-label="Governing Board members">{% for person in board_members %}{% include "includes/person.html" %}{% endfor %}</div>
-          {% if advisory_members %}<div class="advisory-block"><div class="section-heading centered small-gap"><h1>{% editable 'about-text-028' %}</h1></div><div class="advisory-grid">{% for person in advisory_members %}{% include "includes/person.html" %}{% endfor %}</div></div>{% endif %}
+          <div class="board-grid board-five reveal-children" aria-label="Governing Board members">{% for person in board_members %}{% include "includes/person.html" %}{% endfor %}</div>
+          {% if advisory_members %}<div class="advisory-block"><div class="section-heading centered small-gap reveal reveal-right"><h1>{% editable 'about-text-028' %}</h1></div><div class="advisory-grid reveal-children">{% for person in advisory_members %}{% include "includes/person.html" %}{% endfor %}</div></div>{% endif %}
         </div>
       </section>
       {% endif %}
@@ -253,6 +253,8 @@
   {% include "includes/footer.html" %}
 
   <script>
+    document.documentElement.classList.add("about-reveal");
+
     document.addEventListener("DOMContentLoaded", function () {
       const year = document.getElementById("year");
       const routeWrap = document.getElementById("aboutRouteWrap");
@@ -296,6 +298,28 @@
       }
 
       showRoute(false);
+
+      const revealTargets = Array.from(document.querySelectorAll("#who-we-are .reveal, #governing-board .reveal, #governing-board .reveal-children"));
+      if (revealTargets.length) {
+        if ("IntersectionObserver" in window) {
+          const revealObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+          revealTargets.forEach(function (target) {
+            revealObserver.observe(target);
+          });
+        } else {
+          revealTargets.forEach(function (target) {
+            target.classList.add("is-visible");
+          });
+        }
+      }
 
       window.addEventListener("hashchange", function () {
         showRoute(true);
