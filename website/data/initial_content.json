@@ -1284,9 +1284,9 @@
     {
       "key": "header-image-002",
       "page": "header",
-      "label": "assets/images/hero_images/ea-logo-green.jpg",
+      "label": "assets/images/ea-logo-round.png",
       "kind": "image",
-      "value": "assets/images/hero_images/ea-logo-green.jpg"
+      "value": "assets/images/ea-logo-round.png"
     },
     {
       "key": "header-text-003",
@@ -1305,9 +1305,9 @@
     {
       "key": "footer-image-001",
       "page": "footer",
-      "label": "assets/images/earg-logo-transparent.png",
+      "label": "assets/images/ea-logo-round-footer.png",
       "kind": "image",
-      "value": "assets/images/earg-logo-transparent.png"
+      "value": "assets/images/ea-logo-round-footer.png"
     },
     {
       "key": "footer-text-002",

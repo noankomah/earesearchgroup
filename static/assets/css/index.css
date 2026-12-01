@@ -64,7 +64,7 @@ input {
 }
 
 .header-inner {
-  max-height: 50px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -80,9 +80,9 @@ input {
 }
 
 .brand-logo {
-  height: 44px;
+  height: 58px;
   width: auto;
-  max-width: 120px;
+  max-width: 92px;
   object-fit: contain;
   padding: 0;
 }
@@ -704,7 +704,11 @@ input {
 }
 
 .logo-text p {
-  margin-top: -29px;
+  margin-top: 0;
+}
+
+.registration-details {
+  margin-top: 10px;
 }
 
 
@@ -1430,7 +1434,7 @@ input {
 
   .brand-logo {
     height: 55px;
-    max-width: 68px;
+    max-width: 82px;
   }
 
   .brand-text strong {

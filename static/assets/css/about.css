@@ -100,7 +100,7 @@ button {
 }
 
 .header-inner {
-  max-height: 50px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -108,7 +108,7 @@ button {
 }
 
 .header-inner {
-  max-height: 50px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -124,9 +124,9 @@ button {
 }
 
 .brand-logo {
-  height: 44px;
+  height: 58px;
   width: auto;
-  max-width: 120px;
+  max-width: 92px;
   object-fit: contain;
   padding: 0;
 }
@@ -708,7 +708,11 @@ button {
 }
 
 .logo-text p {
-  margin-top: -29px;
+  margin-top: 0;
+}
+
+.registration-details {
+  margin-top: 10px;
 }
 
 
@@ -889,7 +893,7 @@ button {
 }
 
 .header-inner {
-  max-height: 50px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -897,7 +901,7 @@ button {
 }
 
 .header-inner {
-  max-height: 50px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -913,9 +917,9 @@ button {
 }
 
 .brand-logo {
-  height: 44px;
+  height: 58px;
   width: auto;
-  max-width: 120px;
+  max-width: 92px;
   object-fit: contain;
   padding: 0;
 }
@@ -1497,7 +1501,11 @@ button {
 }
 
 .logo-text p {
-  margin-top: -29px;
+  margin-top: 0;
+}
+
+.registration-details {
+  margin-top: 10px;
 }
 
 
@@ -2220,7 +2228,7 @@ button {
 
   .brand-logo {
     height: 56px;
-    max-width: 70px;
+    max-width: 84px;
   }
 
   .brand-text strong {
@@ -2408,7 +2416,7 @@ button {
 
   .brand-logo {
     height: 50px;
-    max-width: 62px;
+    max-width: 74px;
   }
 
   .brand-text strong {
