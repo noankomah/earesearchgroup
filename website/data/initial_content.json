@@ -1284,9 +1284,9 @@
     {
       "key": "header-image-002",
       "page": "header",
-      "label": "assets/images/earg-logo-transparent.png",
+      "label": "assets/images/hero_images/ea-logo-green.jpg",
       "kind": "image",
-      "value": "assets/images/earg-logo-transparent.png"
+      "value": "assets/images/hero_images/ea-logo-green.jpg"
     },
     {
       "key": "header-text-003",
