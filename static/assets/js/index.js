@@ -28,6 +28,71 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
+  const counters = document.querySelectorAll(".stat-number[data-target]");
+  if (counters.length) {
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    counters.forEach(function (counter) {
+      const raw = String(counter.getAttribute("data-target") || "0");
+      const target = Math.max(0, parseInt(raw.replace(/[^\d]/g, ""), 10) || 0);
+      counter.setAttribute("data-target-number", String(target));
+
+      if (reduceMotion) {
+        counter.textContent = target.toLocaleString();
+      } else {
+        counter.textContent = "0";
+      }
+    });
+
+    if (!reduceMotion) {
+      const statsSection = document.querySelector(".stats-section");
+
+      const runCounters = function () {
+        counters.forEach(function (counter, index) {
+          if (counter.dataset.animated === "true") return;
+          counter.dataset.animated = "true";
+
+          const target = Number(counter.getAttribute("data-target-number")) || 0;
+          const duration = 1500;
+          const delay = index * 120;
+
+          window.setTimeout(function () {
+            const start = performance.now();
+
+            const step = function (now) {
+              const progress = Math.min((now - start) / duration, 1);
+              const eased = 1 - Math.pow(1 - progress, 3);
+              counter.textContent = Math.round(target * eased).toLocaleString();
+
+              if (progress < 1) {
+                requestAnimationFrame(step);
+              } else {
+                counter.textContent = target.toLocaleString();
+              }
+            };
+
+            requestAnimationFrame(step);
+          }, delay);
+        });
+      };
+
+      if (statsSection && "IntersectionObserver" in window) {
+        const counterObserver = new IntersectionObserver(function (entries, observer) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              runCounters();
+              observer.disconnect();
+            }
+          });
+        }, { threshold: 0.2 });
+
+        counterObserver.observe(statsSection);
+      } else {
+        runCounters();
+      }
+    }
+  }
+
   const slider = document.getElementById("heroSlider");
   const dotsContainer = document.getElementById("sliderDots");
   const nextBtn = document.getElementById("nextSlide");

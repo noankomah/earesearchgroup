@@ -680,6 +680,41 @@
       "value": "Subscribe"
     },
     {
+      "key": "index-counter-partners",
+      "page": "index",
+      "label": "Partners counter value",
+      "kind": "text",
+      "value": "0"
+    },
+    {
+      "key": "index-counter-grants-won",
+      "page": "index",
+      "label": "Grants won counter value",
+      "kind": "text",
+      "value": "0"
+    },
+    {
+      "key": "index-counter-fellows",
+      "page": "index",
+      "label": "Fellows counter value",
+      "kind": "text",
+      "value": "0"
+    },
+    {
+      "key": "index-counter-mentorships",
+      "page": "index",
+      "label": "Mentorships counter value",
+      "kind": "text",
+      "value": "0"
+    },
+    {
+      "key": "index-counter-trainings",
+      "page": "index",
+      "label": "Trainings counter value",
+      "kind": "text",
+      "value": "0"
+    },
+    {
       "key": "programs-text-001",
       "page": "programs",
       "label": "Publications | EA Research Group",

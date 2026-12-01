@@ -9,7 +9,7 @@
 
   <meta name="description" content="{% editable 'index-meta-description' %}" />
 
-  <link rel="stylesheet" href="/static/assets/css/index.css?v=7">
+  <link rel="stylesheet" href="/static/assets/css/index.css?v=8">
 
   <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
   {% include "includes/seo.html" %}
@@ -164,7 +164,38 @@
       </div>
     </section>
 
+    <section class="stats-section" aria-label="Our impact in numbers">
+      <div class="container">
+        <h2 class="stats-heading reveal">Our impact in numbers</h2>
 
+        <div class="stats-grid">
+          <article class="stat-card reveal">
+            <span class="stat-number" data-target="{% editable 'index-counter-partners' %}">{% editable 'index-counter-partners' %}</span>
+            <span class="stat-label">Partners</span>
+          </article>
+
+          <article class="stat-card reveal">
+            <span class="stat-number" data-target="{% editable 'index-counter-grants-won' %}">{% editable 'index-counter-grants-won' %}</span>
+            <span class="stat-label">Grants won</span>
+          </article>
+
+          <article class="stat-card reveal">
+            <span class="stat-number" data-target="{% editable 'index-counter-fellows' %}">{% editable 'index-counter-fellows' %}</span>
+            <span class="stat-label">Fellows</span>
+          </article>
+
+          <article class="stat-card reveal">
+            <span class="stat-number" data-target="{% editable 'index-counter-mentorships' %}">{% editable 'index-counter-mentorships' %}</span>
+            <span class="stat-label">Mentorships</span>
+          </article>
+
+          <article class="stat-card reveal">
+            <span class="stat-number" data-target="{% editable 'index-counter-trainings' %}">{% editable 'index-counter-trainings' %}</span>
+            <span class="stat-label">Trainings</span>
+          </article>
+        </div>
+      </div>
+    </section>
 
    <!-- LATEST NEWS AND PUBLICATIONS -->
     <section class="section">
@@ -245,6 +276,6 @@
   <!-- FOOTER -->
   {% include "includes/footer.html" %}
 
-  <script src="/static/assets/js/index.js?v=3"></script>
+  <script src="/static/assets/js/index.js?v=4"></script>
 </body>
 </html>
