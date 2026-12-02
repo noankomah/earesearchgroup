@@ -1319,9 +1319,9 @@
     {
       "key": "header-image-002",
       "page": "header",
-      "label": "assets/images/ea-logo-round.png",
+      "label": "assets/images/earg-logo-transparent-enhanced.png",
       "kind": "image",
-      "value": "assets/images/ea-logo-round.png"
+      "value": "assets/images/earg-logo-transparent-enhanced.png"
     },
     {
       "key": "header-text-003",
@@ -1340,9 +1340,9 @@
     {
       "key": "footer-image-001",
       "page": "footer",
-      "label": "assets/images/ea-logo-round-footer.png",
+      "label": "assets/images/earg-logo-transparent-footer.png",
       "kind": "image",
-      "value": "assets/images/ea-logo-round-footer.png"
+      "value": "assets/images/earg-logo-transparent-footer.png"
     },
     {
       "key": "footer-text-002",

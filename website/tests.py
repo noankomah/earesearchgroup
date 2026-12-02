@@ -3,6 +3,7 @@ import json
 import tempfile
 import time
 from pathlib import Path
+from unittest.mock import patch
 from django.contrib.auth.models import User, Group, Permission
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -265,13 +266,14 @@ class SiteTests(TestCase):
         self.assertNotIn('href="javascript:', str(rich_text('<a href="javascript:alert(1)">bad</a>')))
 
     def test_login_and_public_forms_are_rate_limited(self):
-        for _ in range(20):
-            response = self.client.post("/team/login/", {"username": "missing", "password": "wrong"})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(self.client.post("/team/login/", {"username": "missing", "password": "wrong"}).status_code, 429)
-        for _ in range(20):
-            self.client.post("/newsletter.php", {"email": "a@example.org"})
-        self.assertEqual(self.client.post("/newsletter.php", {"email": "a@example.org"}).status_code, 429)
+        with patch("website.limits.time.time", return_value=1_800_000_000):
+            for _ in range(20):
+                response = self.client.post("/team/login/", {"username": "missing", "password": "wrong"})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(self.client.post("/team/login/", {"username": "missing", "password": "wrong"}).status_code, 429)
+            for _ in range(20):
+                self.client.post("/newsletter.php", {"email": "a@example.org"})
+            self.assertEqual(self.client.post("/newsletter.php", {"email": "a@example.org"}).status_code, 429)
 
     def export(self, tables):
         file = tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False)

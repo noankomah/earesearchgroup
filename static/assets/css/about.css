@@ -124,9 +124,9 @@ button {
 }
 
 .brand-logo {
-  height: 58px;
+  height: 56px;
   width: auto;
-  max-width: 92px;
+  max-width: 90px;
   object-fit: contain;
   padding: 0;
 }
@@ -688,9 +688,10 @@ button {
 }
 
 .footer-logo {
-  height:120px;
-  width: 175px;
-  margin-bottom: 0px;
+  height: 64px;
+  width: 92px;
+  object-fit: contain;
+  margin-bottom: 0;
   color: #040404;
 }
 
@@ -917,9 +918,9 @@ button {
 }
 
 .brand-logo {
-  height: 58px;
+  height: 56px;
   width: auto;
-  max-width: 92px;
+  max-width: 90px;
   object-fit: contain;
   padding: 0;
 }
@@ -1481,9 +1482,10 @@ button {
 }
 
 .footer-logo {
-  height:120px;
-  width: 175px;
-  margin-bottom: 0px;
+  height: 64px;
+  width: 92px;
+  object-fit: contain;
+  margin-bottom: 0;
   color: #040404;
 }
 
@@ -1688,7 +1690,7 @@ button {
     display: block;
 
     width: auto;
-    height: 62px;
+    height: 58px;
     max-width: 78px;
 
     padding: 0;
@@ -2150,13 +2152,13 @@ button {
     grid-column: 1 / -1;
 
     display: grid;
-    grid-template-columns: 90px 1fr;
+    grid-template-columns: 56px 1fr;
     align-items: center;
     gap: 10px;
   }
 
   .footer-logo {
-    width: 90px;
+    width: 50px;
     height: auto;
     margin: 0;
   }
@@ -2227,8 +2229,8 @@ button {
   }
 
   .brand-logo {
-    height: 56px;
-    max-width: 84px;
+    height: 54px;
+    max-width: 82px;
   }
 
   .brand-text strong {
@@ -2415,7 +2417,7 @@ button {
   }
 
   .brand-logo {
-    height: 50px;
+    height: 48px;
     max-width: 74px;
   }
 
