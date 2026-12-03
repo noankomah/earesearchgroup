@@ -2601,3 +2601,91 @@ main:has(#contact-us:not([hidden])) {
     transition: none;
   }
 }
+
+.about-reveal #our-team .reveal,
+.about-reveal #our-team .reveal-children > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1), transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.about-reveal #our-team .reveal.is-visible,
+.about-reveal #our-team .reveal-children.is-visible > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.about-reveal #our-team .reveal-children > *:nth-child(2) {
+  --reveal-delay: 140ms;
+}
+
+.about-reveal #our-team .reveal-children > *:nth-child(3) {
+  --reveal-delay: 280ms;
+}
+
+.about-reveal #our-team .reveal-children > *:nth-child(4) {
+  --reveal-delay: 420ms;
+}
+
+.about-reveal #our-team .reveal-children > *:nth-child(5) {
+  --reveal-delay: 560ms;
+}
+
+.about-reveal #our-team .reveal-children > *:nth-child(6) {
+  --reveal-delay: 700ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-reveal #our-team .reveal,
+  .about-reveal #our-team .reveal-children > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.about-reveal #contact-us .reveal,
+.about-reveal #contact-us .reveal-children > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1), transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.about-reveal #contact-us .reveal-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.about-reveal #contact-us .reveal-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+.about-reveal #contact-us .reveal.is-visible,
+.about-reveal #contact-us .reveal-children.is-visible > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.about-reveal #contact-us .contact-form.reveal {
+  --reveal-delay: 140ms;
+}
+
+.about-reveal #contact-us .contact-list.reveal-children > *:nth-child(2) {
+  --reveal-delay: 140ms;
+}
+
+.about-reveal #contact-us .contact-list.reveal-children > *:nth-child(3) {
+  --reveal-delay: 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-reveal #contact-us .reveal,
+  .about-reveal #contact-us .reveal-left,
+  .about-reveal #contact-us .reveal-right,
+  .about-reveal #contact-us .reveal-children > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
