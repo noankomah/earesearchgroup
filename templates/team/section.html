@@ -1,0 +1,26 @@
+{% extends "team/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<nav class="team-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'team-dashboard' %}">Workspace</a>{% if content_page %}<span>/</span><a href="{% url 'team-section' 'content' %}">Page content</a>{% endif %}<span>/</span><span aria-current="page">{{ title }}</span></nav>
+<div class="team-heading team-page-heading">
+  <div><h1>{{ title }}</h1><p>{{ description }}</p></div>
+  {% if can_add %}<a class="btn btn-primary" href="{% url 'team-create' kind %}">Create new</a>{% endif %}
+</div>
+<form class="team-search" method="get" role="search">
+  {% if content_page %}<input type="hidden" name="content_page" value="{{ content_page }}">{% endif %}
+  <label for="section-search">Search {{ title|lower }}</label>
+  <div class="team-search-controls"><input id="section-search" type="search" name="q" value="{{ query }}" maxlength="200" placeholder="Enter an exact word or phrase"><button class="btn btn-primary" type="submit">Search</button>{% if query %}<a href="{% url 'team-section' section %}{% if content_page %}?content_page={{ content_page|urlencode }}{% endif %}">Clear</a>{% endif %}</div>
+</form>
+{% if query %}<p role="status">{{ items.paginator.count }} result{{ items.paginator.count|pluralize }} for “{{ query }}”.</p>{% endif %}
+<div class="team-items">
+{% for item in items %}{% include "team/workspace_card.html" with item=item kind=kind %}
+{% empty %}<p class="team-empty">{% if query %}No matching content. Try another word or phrase.{% else %}No content has been assigned to you in this section.{% endif %}</p>{% endfor %}
+</div>
+{% if items.has_other_pages %}
+<nav class="team-pagination" aria-label="Content pages">
+  {% if items.has_previous %}<a href="?page={{ items.previous_page_number }}{% if content_page %}&amp;content_page={{ content_page|urlencode }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Previous</a>{% endif %}
+  <span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>
+  {% if items.has_next %}<a href="?page={{ items.next_page_number }}{% if content_page %}&amp;content_page={{ content_page|urlencode }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

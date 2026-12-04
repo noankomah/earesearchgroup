@@ -1,5 +1,5 @@
 {% load content_tags %}
-<header class="site-header" x-data="{ open: false }">
+<header class="site-header">
     <div class="container header-inner">
 
         <a href="{% editable 'header-link-001' %}" class="brand" aria-label="EA Research Group home">
@@ -10,17 +10,18 @@
             </span>
         </a>
 
-        <button class="menu-toggle" @click="open = !open" :aria-expanded="open.toString()" aria-label="Toggle navigation">
+        <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-navigation" aria-label="Toggle navigation">
             <span></span>
             <span></span>
             <span></span>
         </button>
 
-        <nav class="main-nav" :class="{ 'is-open': open }" aria-label="Primary navigation">
+        <nav id="main-navigation" class="main-nav" aria-label="Primary navigation">
 {% for link in header_links %}
-{% if link.items %}<div class="nav-dropdown"><button type="button" class="nav-parent">{{ link.label }}</button><div class="dropdown-menu">{% for child in link.items %}{% include "includes/nav_link.html" with link=child %}{% endfor %}</div></div>
+{% if link.items %}<div class="nav-dropdown"><button type="button" class="nav-parent" aria-expanded="false" aria-controls="navigation-submenu-{{ forloop.counter }}">{{ link.label }}</button><div id="navigation-submenu-{{ forloop.counter }}" class="dropdown-menu">{% for child in link.items %}{% include "includes/nav_link.html" with link=child %}{% endfor %}</div></div>
 {% else %}{% include "includes/nav_link.html" %}{% endif %}
 {% endfor %}
+{% include "includes/donate_button.html" %}
 </nav>
 
     </div>

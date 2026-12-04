@@ -1,0 +1,18 @@
+/* One shared disclosure state, including while a closed button retains focus. */
+.site-header.navigation-ready .nav-dropdown > .dropdown-menu {
+  display: none;
+}
+
+.site-header.navigation-ready .nav-dropdown.is-open > .dropdown-menu {
+  display: block;
+}
+
+@media (max-width: 1024px) {
+  .site-header.navigation-ready .main-nav:not(.is-open) {
+    display: none;
+  }
+
+  .site-header.navigation-ready .main-nav.is-open {
+    display: flex;
+  }
+}

@@ -15,60 +15,7 @@
   {% include "includes/seo.html" %}
 </head>
 
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const dropdowns = document.querySelectorAll(".nav-dropdown");
 
-    dropdowns.forEach(function (dropdown) {
-      const parent = dropdown.querySelector(".nav-parent");
-
-      if (!parent) return;
-
-      parent.addEventListener("click", function (event) {
-        if (window.innerWidth > 1024) return;
-
-        event.preventDefault();
-
-        dropdowns.forEach(function (otherDropdown) {
-          if (otherDropdown !== dropdown) {
-            otherDropdown.classList.remove("is-open");
-          }
-        });
-
-        dropdown.classList.toggle("is-open");
-      });
-    });
-  });
-
-  document.addEventListener("DOMContentLoaded", function () {
-    const routeLinks = document.querySelectorAll("[data-route-link]");
-    const mainNav = document.querySelector(".main-nav");
-    const menuToggle = document.querySelector(".menu-toggle");
-
-    routeLinks.forEach(function (link) {
-      link.addEventListener("click", function () {
-        if (window.innerWidth <= 1024) {
-          /* Close the main mobile menu */
-          if (mainNav) {
-            mainNav.classList.remove("is-open");
-          }
-
-          /* Close any open dropdown */
-          document
-            .querySelectorAll(".nav-dropdown.is-open")
-            .forEach(function (dropdown) {
-              dropdown.classList.remove("is-open");
-            });
-
-          /* Reset the hamburger button */
-          if (menuToggle) {
-            menuToggle.setAttribute("aria-expanded", "false");
-          }
-        }
-      });
-    });
-  });
-</script>
 <body>
   <!-- HEADER -->
   {% include "includes/navbar.html" %}

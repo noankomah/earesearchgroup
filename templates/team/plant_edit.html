@@ -1,0 +1,66 @@
+{% extends "team/base.html" %}{% load static %}
+{% block title %}{% if plant.pk %}Edit {{ plant.common_name }}{% else %}Add plant{% endif %}{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'plant-editor.css' %}?v=1">
+{{ form.media }}
+<nav class="plant-breadcrumbs" aria-label="Breadcrumb">
+  {% if not program_restricted %}<a href="{% url 'team-dashboard' %}">Workspace</a><span aria-hidden="true">/</span><a href="{% url 'team-programs' %}">Programs</a><span aria-hidden="true">/</span>{% endif %}
+  <a href="{% url 'team-projects' project.program.pk %}">{{ project.program.title }}</a><span aria-hidden="true">/</span>
+  <a href="{% url 'team-project-home' project.pk %}">{{ project.title }}</a>
+</nav>
+<h1>{% if plant.pk %}Edit {{ plant.common_name }}{% else %}Add plant{% endif %}</h1>
+{% if pending %}<p class="team-notice">This form includes the latest saved changes awaiting publication.</p>{% endif %}
+<form class="team-edit plant-editor" method="post" enctype="multipart/form-data" data-plant-editor>
+  {% csrf_token %}{{ form.non_field_errors }}{{ form.project }}{{ form.project.errors }}
+  <div class="plant-basic-fields">
+    <p>{{ form.common_name.errors }}{{ form.common_name.label_tag }}{{ form.common_name }}</p>
+    <p>{{ form.botanical_name.errors }}{{ form.botanical_name.label_tag }}{{ form.botanical_name }}</p>
+  </div>
+
+  <details class="plant-optional" {% if local_names.total_error_count %}open{% endif %}>
+    <summary>Local names <span class="plant-expand" aria-hidden="true">+</span></summary>
+    <div class="plant-optional-body" data-local-names>
+      <p class="helptext">Choose a language, then enter the plant name. Add another row for each language. Choose Other if a language is not listed.</p>
+      {{ local_names.management_form }}{{ local_names.non_form_errors }}
+      <div data-local-name-rows>{% for local_form in local_names %}{% include 'team/_plant_local_name_row.html' %}{% endfor %}</div>
+      <template data-local-name-template>{% include 'team/_plant_local_name_row.html' with local_form=local_names.empty_form %}</template>
+      <button type="button" class="btn" data-add-local-name>Add local name</button>
+      <p class="helptext" data-language-limit hidden>A maximum of 50 local names can be added at a time.</p>
+    </div>
+  </details>
+  {% include 'team/_plant_optional_field.html' with field=form.family %}
+  {% include 'team/_plant_optional_field.html' with field=form.description %}
+  {% include 'team/_plant_optional_field.html' with field=form.documented_uses %}
+  {% include 'team/_plant_optional_field.html' with field=form.habitat %}
+  {% include 'team/_plant_optional_field.html' with field=form.safety_notes %}
+  {% include 'team/_plant_optional_field.html' with field=form.references %}
+  {% include 'team/_plant_optional_field.html' with field=form.order %}
+
+  <section class="plant-image-editor" aria-labelledby="plant-images-heading">
+    <h2 id="plant-images-heading">Images</h2>
+    {% if upload_errors %}<ul class="errorlist" role="alert">{% for error in upload_errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+    {{ images.management_form }}{{ images.non_form_errors }}
+    <div class="plant-existing-images">
+      {% for image_form in images %}
+        <div class="plant-gallery-item{% if not image_form.instance.pk %} plant-unused-image-form{% endif %}">
+          {% for hidden in image_form.hidden_fields %}{{ hidden }}{% endfor %}
+          {{ image_form.image_path.as_hidden }}{{ image_form.caption.as_hidden }}{{ image_form.alt_text.as_hidden }}{{ image_form.credit.as_hidden }}{{ image_form.order.as_hidden }}
+          {% if image_form.instance.pk %}
+            <img src="{{ image_form.instance.get_absolute_url }}" alt="{{ image_form.instance.alt_text|default:'Current plant image' }}" loading="lazy">
+            <label class="plant-gallery-delete">{{ image_form.DELETE }} Remove image</label>
+          {% else %}{{ image_form.DELETE.as_hidden }}{% endif %}
+          {{ image_form.non_field_errors }}{{ image_form.image.errors }}{{ image_form.image_path.errors }}{{ image_form.caption.errors }}{{ image_form.alt_text.errors }}{{ image_form.credit.errors }}{{ image_form.order.errors }}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="plant-new-images" data-image-previews></div>
+    <label for="plant-images" class="plant-upload-label">Add image</label>
+    <input id="plant-images" name="plant_images" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/tiff,image/bmp" multiple data-image-input>
+    <p class="helptext" data-image-status role="status" aria-live="polite"></p>
+    <noscript><p class="helptext">Select all new images together when JavaScript is disabled.</p></noscript>
+  </section>
+  <div class="plant-save-actions"><button class="btn btn-primary" type="submit">Save plant</button><a href="{% url 'team-project-home' project.pk %}">Back to {{ project.title }}</a></div>
+</form>
+{% if plant.pk %}<p><a href="{% url 'team-plant-preview' plant.pk %}">Preview latest saved changes</a></p>{% endif %}
+<script src="{% static 'plant-editor.js' %}?v=1" defer></script>
+{% endblock %}

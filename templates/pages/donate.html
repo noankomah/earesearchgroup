@@ -1,0 +1,26 @@
+{% extends "pages/feature_base.html" %}
+{% block page_title %}{{ payment_settings.page_title }}{% endblock %}
+{% block content %}
+<section class="feature-hero"><div class="container"><p class="eyebrow">Make a difference</p><h1>{{ payment_settings.page_title }}</h1><p>{{ payment_settings.introduction|linebreaksbr }}</p></div></section>
+<section class="container feature-grid">
+  <div class="feature-card">
+    {% if donations_enabled %}
+      {% if payment_settings.mode == "test" %}<p class="feature-status feature-status--warning">Test checkout only. This mode does not collect a real donation.</p>{% endif %}
+      <h2>Your donation</h2>
+      <p>Choose an amount in Ghana cedis. Secure payment details are entered on Paystack’s checkout.</p>
+
+      <form class="feature-form" method="post" action="{% url 'donate' %}">{% csrf_token %}{{ form.non_field_errors }}
+      {% if payment_settings.suggested_amounts %}<div class="donation-presets" aria-label="Suggested donation amounts">{% for amount in payment_settings.suggested_amounts %}<button type="button" class="feature-button feature-button--secondary donation-amount-button" data-donation-amount="{{ amount|floatformat:2 }}">GHS {{ amount|floatformat:2 }}</button>{% endfor %}</div>{% endif %}
+        {% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}<div class="feature-field">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endif %}{% endfor %}
+        <p>Minimum donation: GHS {{ payment_settings.minimum_amount|floatformat:2 }}.</p>
+        <button type="submit" class="feature-button">Continue to secure checkout</button>
+      </form>
+    {% else %}
+      <h2>Online donations are not available yet</h2>
+      <p>We’re preparing our secure donation service. Please check back soon or contact EA Research Group about other ways to support our work.</p>
+      <a class="feature-button feature-button--secondary" href="/about/#contact-us">Contact us</a>
+    {% endif %}
+  </div>
+  <aside class="feature-card"><h2>Supporting meaningful impact</h2><p>Your support helps research, mentorship and community development. A confirmation page is provided once payment is verified.</p><p>We do not collect or store your card or mobile-money payment details on this website.</p></aside>
+</section>
+{% endblock %}

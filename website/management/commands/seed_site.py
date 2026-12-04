@@ -43,4 +43,9 @@ class Command(BaseCommand):
             group, created = Group.objects.get_or_create(name=name)
             if created:
                 group.permissions.set(Permission.objects.filter(content_type__app_label="website", codename__in=codenames))
+        from website.feature_setup import seed_features
+        seed_features()
+        from website.homepage_setup import setup_homepage_defaults, setup_homepage_slots
+        setup_homepage_defaults()
+        setup_homepage_slots()
         self.stdout.write(self.style.SUCCESS("Original content is ready. Existing content and role changes were preserved."))

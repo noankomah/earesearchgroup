@@ -1,0 +1,13 @@
+{% extends "team/base.html" %}
+{% block title %}Page content{% endblock %}
+{% block content %}
+<nav class="team-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'team-dashboard' %}">Workspace</a><span>/</span><span aria-current="page">Page content</span></nav>
+<div class="team-page-heading"><h1>Page content</h1><p>Choose a page to edit its assigned text, images and links.</p></div>
+<div class="team-panel-grid">
+  {% for page in pages %}
+  <article class="team-panel"><h2>{{ page.title }}</h2><p>{{ page.count }} editable item{{ page.count|pluralize }}</p><a class="btn btn-primary" href="{{ page.url }}">Edit page content</a></article>
+  {% endfor %}
+  {% if can_people %}<article class="team-panel"><h2>Team profiles</h2><p>Names, roles, photos and biographies for your assigned team and board members.</p><a class="btn btn-primary" href="{% url 'team-section' 'people' %}">Open team profiles</a></article>{% endif %}
+  {% if not pages and not can_people %}<p class="team-empty">No page content has been assigned to your account.</p>{% endif %}
+</div>
+{% endblock %}

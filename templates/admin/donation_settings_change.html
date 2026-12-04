@@ -1,0 +1,5 @@
+{% extends "admin/change_form.html" %}
+{% block form_top %}
+{{ block.super }}
+{% if donation_webhook_url %}<div class="help" style="margin-bottom:20px;padding:16px;border:1px solid var(--hairline-color);border-radius:6px"><strong>Paystack webhook URL</strong><p>Copy this full address into the webhook URL field for the matching test or live mode in the Paystack dashboard:</p><p><code style="overflow-wrap:anywhere">{{ donation_webhook_url }}</code></p><p>Paystack must be able to reach this address over HTTPS. A local preview URL cannot receive live webhooks.</p></div>{% endif %}
+{% endblock %}

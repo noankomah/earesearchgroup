@@ -93,116 +93,132 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   }
 
-  const slider = document.getElementById("heroSlider");
-  const dotsContainer = document.getElementById("sliderDots");
-  const nextBtn = document.getElementById("nextSlide");
-  const prevBtn = document.getElementById("prevSlide");
+  function initialiseHeroSlider() {
+    const slider = document.getElementById("heroSlider");
+    const dotsContainer = document.getElementById("sliderDots");
+    if (!slider || !dotsContainer) return;
+    const carousel = slider.closest(".hero-slider");
+    const nextBtn = document.getElementById("nextSlide");
+    const prevBtn = document.getElementById("prevSlide");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const slides = [];
+    const dots = [];
+    let currentSlide = 0;
+    let slideInterval;
 
-  let slides = [];
-  let dots = [];
-  let currentSlide = 0;
-  let slideInterval;
-
-  // The hero slider is populated from assets/images/hero_images/images.json,
-  // an array of { "src": "...", "position": "..." } slides shown in array
-  // order. The first entry is the EA logo slide (added as the opening slide).
-  fetch("/api/hero/")
-    .then(function (response) {
-      return response.json();
-    })
-    .then(function (images) {
-      if (!images || images.length === 0) {
-        slider.innerHTML = '<div class="slide is-active" style="background-image: linear-gradient(90deg, rgba(15,47,36,0.88), rgba(15,47,36,0.45));"></div>';
-        return;
-      }
-
-      images.forEach(function (image, index) {
-      const slide = document.createElement("div");
-      slide.className = "slide";
-      slide.setAttribute("role", "img");
-      slide.setAttribute("aria-label", image.alt || "EA Research Group highlight");
-
-      slide.style.backgroundImage = `url("${image.src}")`;
-      slide.style.backgroundPosition = image.position || "center center";
-
-        if (index === 0) {
-          slide.classList.add("is-active");
-        }
-
-        slider.appendChild(slide);
-
-        const dot = document.createElement("button");
-        dot.className = "dot";
-        dot.setAttribute("aria-label", `Go to slide ${index + 1}`);
-        dot.addEventListener("click", function () {
-          showSlide(index);
-          resetAutoSlide();
-        });
-
-        if (index === 0) {
-          dot.classList.add("is-active");
-        }
-
-        dotsContainer.appendChild(dot);
+    function showSlide(index) {
+      if (!slides.length) return;
+      currentSlide = (index + slides.length) % slides.length;
+      slides.forEach(function (slide, i) {
+        const active = i === currentSlide;
+        slide.classList.toggle("is-active", active);
+        slide.setAttribute("aria-hidden", String(!active));
+        slide.inert = !active;
+        if (slide.tagName === "A") slide.tabIndex = active ? 0 : -1;
+        dots[i].classList.toggle("is-active", active);
+        dots[i].setAttribute("aria-pressed", String(active));
       });
+      carousel.classList.toggle("has-flyer", slides[currentSlide].classList.contains("slide--flyer"));
+    }
 
-      slides = document.querySelectorAll(".slide");
-      dots = document.querySelectorAll(".dot");
+    function stopAutoSlide() {
+      window.clearInterval(slideInterval);
+    }
 
+    function startAutoSlide() {
+      stopAutoSlide();
+      if (slides.length < 2 || reducedMotion.matches || document.hidden ||
+          carousel.matches(":hover") || carousel.contains(document.activeElement)) return;
+      slideInterval = window.setInterval(function () { showSlide(currentSlide + 1); }, 5000);
+    }
+
+    function safePageUrl(value) {
+      if (!value || typeof value !== "string") return "";
+      try {
+        const url = new URL(value, window.location.href);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function showFallback() {
+      slider.replaceChildren();
+      dotsContainer.replaceChildren();
+      const slide = document.createElement("div");
+      slide.className = "slide is-active";
+      slide.setAttribute("role", "img");
+      slide.setAttribute("aria-label", "EA Research Group");
+      slide.style.backgroundImage = "linear-gradient(90deg, #0f2f24, #1f6b4f)";
+      slider.appendChild(slide);
+      if (nextBtn) nextBtn.hidden = true;
+      if (prevBtn) prevBtn.hidden = true;
+    }
+
+    fetch("/api/hero/", { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("Slideshow unavailable");
+        return response.json();
+      })
+      .then(function (images) {
+        if (!Array.isArray(images)) throw new Error("Invalid slideshow");
+        images.slice(0, 9).forEach(function (image) {
+          if (!image || !safePageUrl(image.src)) return;
+          const destination = safePageUrl(image.url);
+          const slide = document.createElement(destination ? "a" : "div");
+          slide.className = "slide";
+          const flyer = image.fit === "contain" || image.is_flyer === true;
+          slide.classList.toggle("slide--flyer", flyer);
+          slide.style.backgroundImage = "url(" + JSON.stringify(image.src) + ")";
+          slide.style.backgroundPosition = image.position || "center center";
+          slide.setAttribute("aria-label", image.alt || image.title || "EA Research Group highlight");
+          if (destination) {
+            slide.href = destination;
+            const label = document.createElement("span");
+            label.className = "hero-slide-link-label";
+            label.textContent = "View " + (image.title || image.alt || "details");
+            slide.appendChild(label);
+          } else {
+            slide.setAttribute("role", "img");
+          }
+          const index = slides.length;
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "dot";
+          dot.setAttribute("aria-label", "Go to slide " + (image.slot || index + 1));
+          dot.addEventListener("click", function () {
+            showSlide(index);
+            startAutoSlide();
+          });
+          slider.appendChild(slide);
+          dotsContainer.appendChild(dot);
+          slides.push(slide);
+          dots.push(dot);
+        });
+        if (!slides.length) { showFallback(); return; }
+        if (nextBtn) nextBtn.hidden = slides.length < 2;
+        if (prevBtn) prevBtn.hidden = slides.length < 2;
+        showSlide(0);
+        startAutoSlide();
+      })
+      .catch(showFallback);
+
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      showSlide(currentSlide + 1);
       startAutoSlide();
-    })
-    .catch(function () {
-      slider.innerHTML = '<div class="slide is-active" style="background-image: linear-gradient(90deg, rgba(15,47,36,0.88), rgba(15,47,36,0.45));"></div>';
     });
-
-  function showSlide(index) {
-    if (!slides.length) return;
-
-    slides.forEach(function (slide, i) {
-      slide.classList.toggle("is-active", i === index);
+    if (prevBtn) prevBtn.addEventListener("click", function () {
+      showSlide(currentSlide - 1);
+      startAutoSlide();
     });
-
-    dots.forEach(function (dot, i) {
-      dot.classList.toggle("is-active", i === index);
-    });
-
-    currentSlide = index;
+    carousel.addEventListener("mouseenter", stopAutoSlide);
+    carousel.addEventListener("mouseleave", startAutoSlide);
+    carousel.addEventListener("focusin", stopAutoSlide);
+    carousel.addEventListener("focusout", function () { window.setTimeout(startAutoSlide, 0); });
+    document.addEventListener("visibilitychange", startAutoSlide);
+    reducedMotion.addEventListener("change", startAutoSlide);
   }
-
-  function nextSlide() {
-    if (!slides.length) return;
-    const next = (currentSlide + 1) % slides.length;
-    showSlide(next);
-  }
-
-  function prevSlide() {
-    if (!slides.length) return;
-    const previous = (currentSlide - 1 + slides.length) % slides.length;
-    showSlide(previous);
-  }
-
-  function startAutoSlide() {
-    slideInterval = setInterval(nextSlide, 5000);
-  }
-
-  function resetAutoSlide() {
-    clearInterval(slideInterval);
-    startAutoSlide();
-  }
-
-  if (nextBtn) {
-    nextBtn.addEventListener("click", function () {
-      nextSlide();
-      resetAutoSlide();
-    });
-  }
-
-  if (prevBtn) {
-    prevBtn.addEventListener("click", function () {
-      prevSlide();
-      resetAutoSlide();
-    });
-  }
+  initialiseHeroSlider();
 
   const newsletterForm = document.querySelector(".newsletter-form");
   const newsletterMessage = document.getElementById("newsletterMessage");

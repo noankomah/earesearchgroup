@@ -126,19 +126,7 @@
                 year.textContent = new Date().getFullYear();
             }
 
-            const dropdownButtons = document.querySelectorAll(".nav-parent");
 
-            dropdownButtons.forEach(function (button) {
-                button.addEventListener("click", function () {
-                    if (window.innerWidth > 1024) return;
-
-                    const dropdown = button.closest(".nav-dropdown");
-
-                    if (dropdown) {
-                        dropdown.classList.toggle("is-open");
-                    }
-                });
-            });
         });
     </script>
 </body>

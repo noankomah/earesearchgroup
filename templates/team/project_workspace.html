@@ -1,0 +1,6 @@
+{% extends "team/base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<nav class="team-breadcrumb" aria-label="Breadcrumb">{% if not program_restricted %}<a href="{% url 'team-dashboard' %}">Workspace</a><span>/</span>{% endif %}<a href="{% url 'team-programs' %}">Programs</a><span>/</span><a href="{% url 'team-projects' program.pk %}">{{ program.title }}</a><span>/</span><span aria-current="page">{{ project.title }}</span></nav>
+<div class="team-heading team-page-heading"><h1>{{ project.title }}</h1><div class="team-hub-actions">{% if can_edit_project %}<a class="btn btn-primary" href="{% url 'team-project-edit' project.pk %}">Edit project details</a>{% endif %}<a class="team-secondary-link" href="{% url 'team-project-preview' project.pk %}">Preview project</a></div></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "pages/feature_base.html" %}{% load content_tags %}
+{% block page_title %}{{ plant.common_name }}{% endblock %}{% block meta_description %}{{ plant.common_name }}{% if plant.botanical_name %} ({{ plant.botanical_name }}){% endif %} — {{ project.title }}{% endblock %}
+{% block extra_head %}{% if preview %}<meta name="robots" content="noindex, nofollow">{% endif %}{% endblock %}
+{% block content %}
+<section class="feature-hero"><div class="feature-container"><nav class="feature-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'programs-home' %}">Programs</a> / <a href="{% if preview %}{% url 'team-program-preview' program.pk %}{% else %}{{ program.get_absolute_url }}{% endif %}">{{ program.title }}</a> / <a href="{% if preview %}{% url 'team-project-preview' project.pk %}{% else %}{{ project.get_absolute_url }}{% endif %}">{{ project.title }}</a> / <span>{{ plant.common_name }}</span></nav>{% if preview %}<p class="feature-status">Private preview of the latest saved changes · not a published version</p>{% endif %}<h1>{{ plant.common_name }}</h1>{% if plant.botanical_name %}<p><em>{{ plant.botanical_name }}</em></p>{% endif %}</div></section>
+<div class="feature-container">
+<dl class="feature-meta"><dt>Common name</dt><dd>{{ plant.common_name }}</dd>{% if plant.botanical_name %}<dt>Botanical name</dt><dd><em>{{ plant.botanical_name }}</em></dd>{% endif %}{% if plant.local_names %}<dt>Local names</dt><dd>{{ plant.local_names|linebreaksbr }}</dd>{% endif %}{% if plant.family %}<dt>Family</dt><dd>{{ plant.family }}</dd>{% endif %}</dl>
+{% if images %}<div class="feature-gallery">{% for image in images %}<figure><img src="{{ image.get_absolute_url }}" alt="{{ image.alt_text|default:plant.common_name }}" loading="lazy">{% if image.caption or image.credit %}<figcaption>{{ image.caption }}{% if image.credit %} · {{ image.credit }}{% endif %}</figcaption>{% endif %}</figure>{% endfor %}</div>{% endif %}
+{% if plant.description %}<section class="feature-prose"><h2>Description</h2>{{ plant.description|rich_text }}</section>{% endif %}
+{% if plant.documented_uses %}<section class="feature-prose"><h2>Documented uses</h2>{{ plant.documented_uses|rich_text }}<p class="feature-status">Recorded uses and references do not establish that a plant is safe or effective for medical treatment.</p></section>{% endif %}
+{% if plant.habitat %}<section class="feature-prose"><h2>Habitat and distribution</h2>{{ plant.habitat|linebreaks }}</section>{% endif %}
+{% if plant.safety_notes %}<section class="feature-prose"><h2>Safety notes</h2>{{ plant.safety_notes|rich_text }}</section>{% endif %}
+{% if plant.references %}<section class="feature-prose"><h2>References and sources</h2>{{ plant.references|urlize|linebreaks }}</section>{% endif %}
+</div>{% endblock %}

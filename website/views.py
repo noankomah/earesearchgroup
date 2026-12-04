@@ -15,14 +15,22 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_POST
 from . import models
 from .access import assigned_to, can_publish
+from .workspace_access import restricted_program_access, program_workspace_home
+from .homepage_views import annotate_homepage_controls
+from .homepage_positions import HomepagePositionError, lock_slideshow_state
 from .content import image_url, public_url
 from .forms import ContactForm, NewsletterForm, PublicationForm, OpportunityForm, TeamMemberForm, ContentBlockForm, HeroSlideForm, EventForm
 from .limits import allow_request
 from .search import matching_items
 from .seo import ABOUT_PATHS, ABOUT_SECTIONS, FOUNDER_PATH
+from .program_visibility import available_programs
 
 class TeamLoginView(LoginView):
     template_name = "team/login.html"
+    def get_success_url(self):
+        if restricted_program_access(self.request.user) is not None:
+            return program_workspace_home(self.request.user)
+        return super().get_success_url()
     def post(self, request, *args, **kwargs):
         if not allow_request(request, "team-login", 20, seconds=300):
             form = self.get_form()
@@ -52,8 +60,10 @@ def page(request, name="index", section=None):
 
 @require_GET
 def hero_slides(request):
-    return JsonResponse([{"src": image_url(x.image, x.image_path), "position": x.position, "alt": x.title}
-                         for x in models.HeroSlide.objects.filter(is_active=True)], safe=False)
+    from .homepage import build_homepage_slides
+    response = JsonResponse(build_homepage_slides(), safe=False)
+    response["Cache-Control"] = "no-store"
+    return response
 
 @require_GET
 def publications_api(request):
@@ -198,6 +208,15 @@ def sitemap(request):
         paths.append("/publications.php")
     if models.Event.objects.filter(is_published=True).exists():
         paths.append("/events.php")
+    programs = available_programs()
+    if programs.exists():
+        paths.append("/programs.php")
+    paths += [program.get_absolute_url() for program in programs]
+    projects = models.ResearchProject.objects.filter(is_published=True, program__is_published=True).select_related("program")
+    paths += [project.get_absolute_url() for project in projects]
+    plants = models.Plant.objects.filter(is_published=True, project__is_published=True,
+        project__program__is_published=True).select_related("project__program")
+    paths += [plant.get_absolute_url() for plant in plants]
     # List one address per page, using the URLs existing search results used.
     paths += ["/publication.php?" + urlencode({"slug": slug}) for slug in publications.values_list("slug", flat=True)]
     paths += ["/opportunity.php?" + urlencode({"slug": slug}) for slug in opportunities.values_list("slug", flat=True)]
@@ -211,23 +230,13 @@ def type_config(kind):
 
 @login_required
 def team_dashboard(request):
-    query = " ".join(request.GET.get("q", "").split())[:200]
-    sections = []
-    result_count = 0
-    for kind, (model, form, allow_create) in TEAM_TYPES.items():
-        if request.user.has_perm(f"website.change_{model._meta.model_name}") or request.user.has_perm(f"website.view_{model._meta.model_name}"):
-            items = assigned_to(request.user, model)
-            if query:
-                items = matching_items(items, kind, query)
-                result_count += len(items)
-                if not items:
-                    continue
-            sections.append({"kind": kind, "label": str(model._meta.verbose_name_plural).title(), "items": items,
-                "can_add": allow_create and request.user.has_perm(f"website.add_{model._meta.model_name}")})
-    return render(request, "team/dashboard.html", {"sections": sections, "query": query, "result_count": result_count})
+    from .workspace_views import team_dashboard as workspace_dashboard
+    return workspace_dashboard(request)
 
 @login_required
 def team_edit(request, kind, pk=None):
+    if restricted_program_access(request.user) is not None:
+        raise PermissionDenied
     model, form_class, allow_create = type_config(kind)
     permission = "change" if pk else "add"
     if not request.user.has_perm(f"website.{permission}_{model._meta.model_name}") or (not pk and not allow_create):
@@ -249,15 +258,33 @@ def team_edit(request, kind, pk=None):
         valid_form = form.is_valid()
         valid_images = images.is_valid() if images is not None else True
         if valid_form and valid_images:
-            with transaction.atomic():
-                obj = form.save(commit=False)
-                if hasattr(obj, "is_published"):
-                    obj.is_published = form.cleaned_data.get("is_published", False) if publisher else False
-                obj.save()
-                if images is not None:
-                    images.instance = obj
-                    images.save()
-            messages.success(request, "Saved." if not hasattr(obj, "is_published") or obj.is_published else "Saved as a draft for administrator review.")
-            return redirect("team-dashboard")
+            try:
+                with transaction.atomic():
+                    if hasattr(form, "save_homepage_position") and "homepage_position" in form.fields:
+                        lock_slideshow_state()
+                    obj = form.save(commit=False)
+                    if hasattr(obj, "is_published"):
+                        obj.is_published = form.cleaned_data.get("is_published", False) if publisher else False
+                    obj.save()
+                    if hasattr(form, "save_homepage_position"):
+                        form.save_homepage_position()
+                    if images is not None:
+                        images.instance = obj
+                        images.save()
+            except HomepagePositionError as error:
+                form.add_error("homepage_position", error)
+            else:
+                messages.success(request, "Saved." if not hasattr(obj, "is_published") or obj.is_published else "Saved as a draft for administrator review.")
+                return redirect("team-dashboard")
+    from django.urls import reverse
+    from urllib.parse import urlencode
+    from .workspace_views import SECTION_DETAILS, PAGE_LABELS
+    section = "home" if kind == "hero" else kind
+    back_url = reverse("team-section", args=[section])
+    back_label = SECTION_DETAILS[section][0]
+    if kind == "content":
+        back_url += "?" + urlencode({"content_page": obj.page})
+        back_label = PAGE_LABELS.get(obj.page, obj.page.replace("-", " ").title())
     return render(request, "team/edit.html", {"form": form, "images": images, "item": obj, "kind": kind,
+        "workspace_back_url": back_url, "workspace_back_label": back_label,
         "draft_only": hasattr(obj, "is_published") and not publisher})

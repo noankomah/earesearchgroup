@@ -1,0 +1,6 @@
+{% extends "pages/feature_base.html" %}{% load content_tags %}
+{% block page_title %}Programs{% endblock %}
+{% block content %}
+<section class="feature-container feature-compact" aria-label="Programs"><div class="feature-grid feature-card-grid">
+{% for program in programs %}<article class="feature-card"><img class="feature-card-image" src="{{ program|program_image }}" alt="{{ program.title }}" loading="lazy"><div class="feature-card-body"><h2><a href="{{ program.get_absolute_url }}">{{ program.title }}</a></h2><p>{{ program.summary }}</p><a class="feature-button" href="{{ program.get_absolute_url }}">Explore program</a></div></article>{% empty %}<p class="feature-empty">Program information is being prepared.</p>{% endfor %}
+</div></section>{% endblock %}

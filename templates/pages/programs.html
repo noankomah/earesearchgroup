@@ -16,53 +16,7 @@
     <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
     {% include "includes/seo.html" %}
 </head>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      const dropdownButtons = document.querySelectorAll(".nav-parent");
-      const routeLinks = document.querySelectorAll("[data-route-link]");
-      const mainNav = document.querySelector(".main-nav");
-      const menuToggle = document.querySelector(".menu-toggle");
 
-      dropdownButtons.forEach(function (button) {
-        button.addEventListener("click", function () {
-          if (window.innerWidth > 1024) return;
-
-          const currentDropdown = button.closest(".nav-dropdown");
-          if (!currentDropdown) return;
-
-          document
-            .querySelectorAll(".nav-dropdown.is-open")
-            .forEach(function (dropdown) {
-              if (dropdown !== currentDropdown) {
-                dropdown.classList.remove("is-open");
-              }
-            });
-
-          currentDropdown.classList.toggle("is-open");
-        });
-      });
-
-      routeLinks.forEach(function (link) {
-        link.addEventListener("click", function () {
-          if (window.innerWidth <= 1024) {
-            if (mainNav) {
-              mainNav.classList.remove("is-open");
-            }
-
-            document
-              .querySelectorAll(".nav-dropdown.is-open")
-              .forEach(function (dropdown) {
-                dropdown.classList.remove("is-open");
-              });
-
-            if (menuToggle) {
-              menuToggle.setAttribute("aria-expanded", "false");
-            }
-          }
-        });
-      });
-    });
-  </script>
 
   <body>
     <!-- HEADER -->

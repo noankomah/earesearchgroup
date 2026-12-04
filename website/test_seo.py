@@ -91,14 +91,42 @@ class IndexedUrlTests(TestCase):
 
     def test_sitemap_retains_meaningful_original_addresses_and_omits_empty_pages(self):
         locations = self.locations()
-        expected = ["/", *ABOUT_PATHS.values()]
+        expected = ["/", *ABOUT_PATHS.values(), "/programs.php"]
+        expected += [item.get_absolute_url() for item in models.Program.objects.filter(
+            is_published=True, research_projects__is_published=True).distinct()]
+        expected += [item.get_absolute_url() for item in models.ResearchProject.objects.filter(is_published=True).select_related("program")]
         self.assertCountEqual(locations, ["http://testserver" + path for path in expected])
         self.assertNotIn("http://testserver/events.php", locations)
-        self.assertNotIn("http://testserver/programs.php", locations)
+        self.assertIn("http://testserver/programs.php", locations)
+        self.assertNotIn("http://testserver/donate/", locations)
         self.assertNotIn("http://testserver/publications.php", locations)
         self.assertNotIn("http://testserver" + FOUNDER_PATH, locations)
-        for path in ["/programs.php", "/events.php", "/publications.php"]:
+        self.assertNotContains(self.client.get("/programs.php"), 'content="noindex, follow"')
+        for path in ["/events.php", "/publications.php"]:
             self.assertContains(self.client.get(path), '<meta name="robots" content="noindex, follow">', html=True)
+
+    def test_research_urls_are_canonical_and_only_published_hierarchies_are_indexed(self):
+        project = models.ResearchProject.objects.select_related("program").get(slug="medicinal-plant-repository")
+        plant = models.Plant.objects.create(project=project, slug="reference-plant", common_name="Reference plant", is_published=True)
+        paths = [project.program.get_absolute_url(), project.get_absolute_url(), plant.get_absolute_url()]
+        for path in paths:
+            response = self.client.get(path, secure=True)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(PageDetails(response.content.decode()).canonicals, ["https://testserver" + path])
+            self.assertIn("http://testserver" + path, self.locations())
+        project.is_published = False
+        project.save()
+        for path in paths[1:]:
+            self.assertEqual(self.client.get(path).status_code, 404)
+            self.assertNotIn("http://testserver" + path, self.locations())
+
+    def test_new_role_setup_preserves_later_permission_changes(self):
+        from django.contrib.auth.models import Group, Permission
+        group = Group.objects.get(name="Operations officers")
+        permission = Permission.objects.get(content_type__app_label="website", codename="view_donation")
+        group.permissions.remove(permission)
+        call_command("seed_site", stdout=io.StringIO())
+        self.assertFalse(group.permissions.filter(pk=permission.pk).exists())
 
     def test_sitemap_only_adds_published_content_at_existing_addresses(self):
         models.FounderStory.objects.create(founder_name="Founder", is_published=True)

@@ -1,0 +1,11 @@
+<article class="info-card team-content-card">
+  {% if kind == "content" %}<small class="team-card-meta">{{ item.get_kind_display }}</small>{% endif %}
+  <h3>{{ item.workspace_title }}</h3>
+  {% if item.search_excerpt %}<p class="team-search-excerpt">{{ item.search_excerpt }}</p>{% elif kind == "content" %}<p class="team-search-excerpt">{{ item.value|striptags|truncatechars:150 }}</p>{% elif item.summary %}<p>{{ item.summary|striptags|truncatechars:150 }}</p>{% endif %}
+  {% if item.is_published == True %}<p class="team-card-meta">Published</p>{% elif item.is_published == False %}<p class="team-card-meta">Draft</p>{% elif kind == "hero" %}<p class="team-card-meta">{% if item.is_active %}Active{% else %}Inactive{% endif %}</p>{% endif %}
+  <div class="team-card-actions">
+    {% if item.workspace_open_url %}<a href="{{ item.workspace_open_url }}">{{ item.workspace_open_label }}</a>{% endif %}
+    {% if item.workspace_edit_url %}<a href="{{ item.workspace_edit_url }}">Edit{% if kind == "content" %} content{% elif kind == "hero" %} image{% endif %}</a>{% endif %}
+  </div>
+  {% include "team/homepage_controls.html" with item=item %}
+</article>

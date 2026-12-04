@@ -1,0 +1,20 @@
+{% if item.homepage_toggle_url %}
+<form method="post" action="{{ item.homepage_toggle_url }}" class="team-homepage-control" enctype="multipart/form-data">
+  {% csrf_token %}
+  <label for="homepage-position-{{ item.pk }}-{{ item.homepage_toggle_url|slugify }}">Homepage slideshow position</label>
+  <select name="homepage_position" id="homepage-position-{{ item.pk }}-{{ item.homepage_toggle_url|slugify }}">
+    <option value="">Choose a position</option>
+    {% for position in item.homepage_position_choices %}
+    <option value="{{ position.value }}"{% if position.selected %} selected{% endif %}>Position {{ position.value }}</option>
+    {% endfor %}
+  </select>
+  {% if item.homepage_needs_image %}
+  <label for="homepage-image-{{ item.pk }}-{{ item.homepage_toggle_url|slugify }}">Image for the page and slideshow</label>
+  <input type="file" name="cover" accept="image/*" id="homepage-image-{{ item.pk }}-{{ item.homepage_toggle_url|slugify }}">
+  {% endif %}
+  <button class="btn btn-secondary" type="submit" name="action" value="save">Save position</button>
+  {% if item.show_on_homepage or item.homepage_position %}<button class="btn btn-secondary" type="submit" name="action" value="remove" formnovalidate>Remove from slideshow</button>{% endif %}
+</form>
+{% elif item.homepage_edit_url %}
+<p><a href="{{ item.homepage_edit_url }}">Edit image and homepage position</a></p>
+{% endif %}

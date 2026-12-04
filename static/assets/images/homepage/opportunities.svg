@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="title description">
+  <title id="title">Scholarships and opportunities</title>
+  <desc id="description">EA Research Group. Explore current funding and learning opportunities.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#0f2f24"/>
+      <stop offset="1" stop-color="#1f6b4f"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1280v640H0z"/>
+  <circle cx="1220" cy="90" r="255" fill="#fff" opacity=".035"/>
+  <circle cx="1150" cy="655" r="230" fill="#d9a441" opacity=".08"/>
+  <path d="M80 112h76" stroke="#d9a441" stroke-width="7"/>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif">
+    <text x="80" y="88" font-size="22" font-weight="700" letter-spacing="3">EA RESEARCH GROUP</text>
+    <text x="80" y="248" font-size="68" font-weight="700">Scholarships &amp;</text>
+    <text x="80" y="326" font-size="68" font-weight="700">opportunities</text>
+    <text x="82" y="391" font-size="25" fill="#eaf5ef">Explore current funding and learning opportunities.</text>
+  </g>
+  <rect x="80" y="462" width="303" height="64" rx="32" fill="#d9a441"/>
+  <text x="112" y="503" fill="#0f2f24" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700">View opportunities</text>
+  <g transform="translate(1010 280)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle r="126" fill="#174535" stroke="#d9a441" stroke-width="2"/>
+    <path d="m-91-33 91-48 91 48L0 15z" fill="#d9a441" stroke="#d9a441" stroke-width="5"/>
+    <path d="M-57-12v58c31 27 83 27 114 0v-58" stroke="#fff" stroke-width="8"/>
+    <path d="M91-32v74" stroke="#fff" stroke-width="7"/>
+    <circle cx="91" cy="51" r="7" fill="#fff"/>
+    <path d="M-46 83h92" stroke="#d9a441" stroke-width="5"/>
+  </g>
+  <path d="M80 582h1120" stroke="#fff" stroke-opacity=".17"/>
+  <text x="80" y="615" fill="#eaf5ef" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="1">RESEARCH · MENTORSHIP · INNOVATION · IMPACT</text>
+</svg>

@@ -1,0 +1,7 @@
+{% extends "pages/feature_base.html" %}{% load content_tags %}
+{% block page_title %}{{ program.title }}{% endblock %}{% block meta_description %}{{ program.summary }}{% endblock %}
+{% block extra_head %}{% if preview %}<meta name="robots" content="noindex, nofollow">{% endif %}{% endblock %}
+{% block content %}
+<div class="feature-container feature-compact">{% if preview %}<p class="feature-status">Team preview · content may not be published</p>{% endif %}
+<h1 class="feature-content-title">Projects</h1><div class="feature-grid feature-card-grid">{% for project in projects %}<article class="feature-card">{% if project.cover or project.cover_path %}<img class="feature-card-image" src="{% picture project.cover project.cover_path %}" alt="{{ project.title }}" loading="lazy">{% endif %}<div class="feature-card-body"><h2>{{ project.title }}</h2><p>{{ project.summary }}</p><a class="feature-button" href="{% if preview %}{% url 'team-project-preview' project.pk %}{% else %}{{ project.get_absolute_url }}{% endif %}">Explore project</a></div></article>{% empty %}<p class="feature-empty">{% if preview %}No projects are available in your workspace for this program yet.{% else %}No projects have been published for this program yet.{% endif %}</p>{% endfor %}</div>
+</div>{% endblock %}

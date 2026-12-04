@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="title description">
+  <title id="title">Research Capacity</title>
+  <desc id="description">EA Research Group. Build skills. Ask better questions. Explore training and research development.</desc>
+  <defs><linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0f2f24"/><stop offset="1" stop-color="#1f6b4f"/></linearGradient></defs>
+  <path fill="url(#background)" d="M0 0h1280v640H0z"/>
+  <circle cx="1220" cy="90" r="255" fill="#fff" opacity=".035"/>
+  <circle cx="1150" cy="655" r="230" fill="#d9a441" opacity=".08"/>
+  <path d="M80 112h76" stroke="#d9a441" stroke-width="7"/>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif">
+    <text x="80" y="88" font-size="22" font-weight="700" letter-spacing="3">EA RESEARCH GROUP</text>
+    <text x="80" y="245" font-size="76" font-weight="700">Research</text>
+    <text x="80" y="327" font-size="76" font-weight="700">Capacity</text>
+    <text x="82" y="394" font-size="27" fill="#eaf5ef">Build skills. Ask better questions.</text>
+    <text x="82" y="439" font-size="24" fill="#eaf5ef">Explore training and research development.</text>
+  </g>
+  <g transform="translate(1040 315)" fill="#fff"><circle r="143" fill="#174535" stroke="#d9a441" stroke-width="2"/><path d="M-41-98h82m-62 0v79l-61 102c-9 15 2 31 20 31H62c18 0 29-16 20-31L21-19v-79" fill="#22664f" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 39h92l30 51H-76z" fill="#d9a441" stroke="none"/><circle cx="-10" cy="4" r="8" fill="#d9a441"/><circle cx="20" cy="-34" r="6" fill="#d9a441"/></g>
+  <path d="M80 548h1120" stroke="#fff" stroke-opacity=".17"/>
+  <text x="80" y="592" fill="#eaf5ef" font-family="Arial, Helvetica, sans-serif" font-size="19" letter-spacing="1">RESEARCH · MENTORSHIP · INNOVATION · IMPACT</text>
+</svg>

@@ -1,0 +1,12 @@
+{% extends "team/base.html" %}
+{% block title %}Programs{% endblock %}
+{% block content %}
+{% if not program_restricted %}<nav class="team-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'team-dashboard' %}">Workspace</a><span>/</span><span aria-current="page">Programs</span></nav>{% endif %}
+<div class="team-heading team-page-heading"><div><h1>Programs</h1></div>{% if can_add %}<a class="btn btn-primary" href="{% url 'team-program-create' %}">Add program</a>{% endif %}</div>
+<form class="team-search" method="get" role="search"><label for="program-search">Search programs</label><div class="team-search-controls"><input id="program-search" type="search" name="q" value="{{ query }}" maxlength="150" placeholder="Program name"><button class="btn btn-primary" type="submit">Search</button>{% if query %}<a href="{{ request.path }}">Clear</a>{% endif %}</div></form>
+<div class="team-items team-folder-grid">
+{% for program in programs %}
+<article class="info-card team-content-card team-folder-card"><h2>{{ program.title }}</h2><a class="btn btn-primary" href="{% url 'team-projects' program.pk %}">Open program</a></article>
+{% empty %}<p class="team-empty">No matching programs are available in your workspace.</p>{% endfor %}
+</div>
+{% endblock %}

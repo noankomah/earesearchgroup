@@ -16,32 +16,7 @@
   {% include "includes/seo.html" %}
 </head>
 
-<script>
-    // Opens/closes the mobile navigation dropdowns (same behaviour as other pages).
-    document.addEventListener("DOMContentLoaded", function () {
-        const dropdowns = document.querySelectorAll(".nav-dropdown");
 
-        dropdowns.forEach(function (dropdown) {
-            const parent = dropdown.querySelector(".nav-parent");
-
-            if (!parent) return;
-
-            parent.addEventListener("click", function (event) {
-                if (window.innerWidth > 1024) return;
-
-                event.preventDefault();
-
-                dropdowns.forEach(function (otherDropdown) {
-                    if (otherDropdown !== dropdown) {
-                        otherDropdown.classList.remove("is-open");
-                    }
-                });
-
-                dropdown.classList.toggle("is-open");
-            });
-        });
-    });
-</script>
 
 <body>
     {% include "includes/navbar.html" %}

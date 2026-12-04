@@ -1,0 +1,29 @@
+{% load static content_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block page_title %}EA Research Group{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Research, mentorship and community impact at EA Research Group.{% endblock %}">
+  <link rel="stylesheet" href="{% static 'assets/css/about.css' %}?v=7">
+  {% include "includes/seo.html" %}
+  <script defer src="{% static 'assets/vendor/alpinejs/alpine.min.js' %}"></script>
+  <script defer src="{% static 'features.js' %}?v=2"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="feature-page">
+  <a class="feature-skip-link" href="#feature-content">Skip to content</a>
+  {% include "includes/navbar.html" %}
+  <main id="feature-content" class="feature-main" tabindex="-1">
+    {% if messages %}
+      <div class="feature-container feature-messages" aria-live="polite">
+        {% for message in messages %}<p class="feature-status{% if message.tags %} feature-status--{{ message.tags }}{% endif %}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% include "includes/footer.html" %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

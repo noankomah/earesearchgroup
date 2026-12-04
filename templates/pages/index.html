@@ -9,36 +9,12 @@
 
   <meta name="description" content="{% editable 'index-meta-description' %}" />
 
-  <link rel="stylesheet" href="/static/assets/css/index.css?v=8">
+  <link rel="stylesheet" href="/static/assets/css/index.css?v=9">
 
   <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
   {% include "includes/seo.html" %}
 </head>
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const dropdowns = document.querySelectorAll(".nav-dropdown");
 
-    dropdowns.forEach(function (dropdown) {
-      const parent = dropdown.querySelector(".nav-parent");
-
-      if (!parent) return;
-
-      parent.addEventListener("click", function (event) {
-        if (window.innerWidth > 1024) return;
-
-        event.preventDefault();
-
-        dropdowns.forEach(function (otherDropdown) {
-          if (otherDropdown !== dropdown) {
-            otherDropdown.classList.remove("is-open");
-          }
-        });
-
-        dropdown.classList.toggle("is-open");
-      });
-    });
-  });
-</script>
 
 <body>
   <!-- HEADER -->
@@ -46,13 +22,13 @@
 
   <main>
     <!-- FULL-WIDTH HERO SLIDER:
-         The slides are built from assets/images/hero_images/images.json by
-         assets/js/index.js. The first slide (index 0) is the EA logo image
-         and is the active/opening slide on page load. -->
+         The slides are built from the published database content at /api/hero/ by
+         assets/js/index.js. The team workspace controls their display order;
+         the first configured slide opens on page load. -->
     <section class="hero-slider" aria-label="EA Research Group highlights">
       <div class="slide-stage" id="heroSlider"></div>
 
-      <div class="hero-fixed-overlay">
+      <div class="hero-fixed-overlay" aria-hidden="true">
         <div class="container slide-content">
 
           <div class="hero-actions">
@@ -164,38 +140,23 @@
       </div>
     </section>
 
+    {% impact_stats as impact_items %}
+    {% if impact_items %}
     <section class="stats-section" aria-label="Our impact in numbers">
       <div class="container">
         <h2 class="stats-heading reveal">Our impact in numbers</h2>
 
-        <div class="stats-grid">
+        <div class="stats-grid" style="--stat-count: {{ impact_items|length }}">
+          {% for item in impact_items %}
           <article class="stat-card reveal">
-            <span class="stat-number" data-target="{% editable 'index-counter-partners' %}">{% editable 'index-counter-partners' %}</span>
-            <span class="stat-label">Partners</span>
+            <span class="stat-number" data-target="{{ item.target }}">{{ item.value }}</span>
+            <span class="stat-label">{{ item.label }}</span>
           </article>
-
-          <article class="stat-card reveal">
-            <span class="stat-number" data-target="{% editable 'index-counter-grants-won' %}">{% editable 'index-counter-grants-won' %}</span>
-            <span class="stat-label">Grants won</span>
-          </article>
-
-          <article class="stat-card reveal">
-            <span class="stat-number" data-target="{% editable 'index-counter-fellows' %}">{% editable 'index-counter-fellows' %}</span>
-            <span class="stat-label">Fellows</span>
-          </article>
-
-          <article class="stat-card reveal">
-            <span class="stat-number" data-target="{% editable 'index-counter-mentorships' %}">{% editable 'index-counter-mentorships' %}</span>
-            <span class="stat-label">Mentorships</span>
-          </article>
-
-          <article class="stat-card reveal">
-            <span class="stat-number" data-target="{% editable 'index-counter-trainings' %}">{% editable 'index-counter-trainings' %}</span>
-            <span class="stat-label">Trainings</span>
-          </article>
+          {% endfor %}
         </div>
       </div>
     </section>
+    {% endif %}
 
    <!-- LATEST NEWS AND PUBLICATIONS -->
     <section class="section">
@@ -276,6 +237,6 @@
   <!-- FOOTER -->
   {% include "includes/footer.html" %}
 
-  <script src="/static/assets/js/index.js?v=4"></script>
+  <script src="/static/assets/js/index.js?v=6"></script>
 </body>
 </html>

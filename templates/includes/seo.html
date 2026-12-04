@@ -1,7 +1,8 @@
 {% load static %}
-<link rel="icon" href="{% static 'assets/images/favicon.ico' %}?v=2" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="{% static 'assets/images/favicon-32.png' %}?v=2">
-<link rel="icon" type="image/png" sizes="192x192" href="{% static 'assets/images/favicon-192.png' %}?v=2">
-<link rel="apple-touch-icon" sizes="180x180" href="{% static 'assets/images/apple-touch-icon.png' %}?v=2">
+{% include "includes/favicon.html" %}
+<link rel="stylesheet" href="{% static 'features.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'navigation.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'footer.css' %}?v=3">
+<script defer src="{% static 'navigation.js' %}?v=1"></script>
 {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
 {% if noindex %}<meta name="robots" content="noindex, follow">{% endif %}

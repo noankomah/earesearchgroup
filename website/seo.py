@@ -45,4 +45,6 @@ def canonical_path(request):
     if path in {"/publication.php", "/opportunity.php"}:
         slug = request.GET.get("slug", "")
         return path + ("?" + urlencode({"slug": slug}) if slug else "")
+    if path.startswith("/programs/") or path == "/donate/":
+        return path
     return None

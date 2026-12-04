@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-labelledby="title description">
+  <title id="title">Mentorship &amp; Fellowship</title>
+  <desc id="description">EA Research Group. Guidance. Opportunity. Shared growth. Discover mentoring and fellowship programs.</desc>
+  <defs><linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0f2f24"/><stop offset="1" stop-color="#1f6b4f"/></linearGradient></defs>
+  <path fill="url(#background)" d="M0 0h1280v640H0z"/>
+  <circle cx="1220" cy="90" r="255" fill="#fff" opacity=".035"/>
+  <circle cx="1150" cy="655" r="230" fill="#d9a441" opacity=".08"/>
+  <path d="M80 112h76" stroke="#d9a441" stroke-width="7"/>
+  <g fill="#fff" font-family="Arial, Helvetica, sans-serif">
+    <text x="80" y="88" font-size="22" font-weight="700" letter-spacing="3">EA RESEARCH GROUP</text>
+    <text x="80" y="245" font-size="76" font-weight="700">Mentorship</text>
+    <text x="80" y="327" font-size="76" font-weight="700">&amp; Fellowship</text>
+    <text x="82" y="394" font-size="27" fill="#eaf5ef">Guidance. Opportunity. Shared growth.</text>
+    <text x="82" y="439" font-size="24" fill="#eaf5ef">Discover mentoring and fellowship programs.</text>
+  </g>
+  <g transform="translate(1040 315)" fill="#fff"><circle r="143" fill="#174535" stroke="#d9a441" stroke-width="2"/><path d="M-94-70c38-17 65-14 94 8 29-22 56-25 94-8V71C56 54 29 58 0 80c-29-22-56-26-94-9z" fill="#22664f" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M0-61V78m-69-113 40 8m-40 22 40 8m-40 22 40 8m58-60 40-8M29-5l40-8M29 25l40-8" fill="none" stroke="#d9a441" stroke-width="6" stroke-linecap="round"/></g>
+  <path d="M80 548h1120" stroke="#fff" stroke-opacity=".17"/>
+  <text x="80" y="592" fill="#eaf5ef" font-family="Arial, Helvetica, sans-serif" font-size="19" letter-spacing="1">RESEARCH · MENTORSHIP · INNOVATION · IMPACT</text>
+</svg>

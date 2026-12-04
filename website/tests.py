@@ -3,6 +3,7 @@ import json
 import tempfile
 import time
 from pathlib import Path
+from unittest.mock import patch
 from django.contrib.auth.models import User, Group, Permission
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -65,10 +66,13 @@ class SiteTests(TestCase):
         hero = models.HeroSlide.objects.first()
         hero.image_path = "https://example.org/changed.jpg"
         hero.save()
-        self.assertEqual(self.client.get("/api/hero/").json()[0]["src"], hero.image_path)
+        before = self.client.get("/api/hero/").json()
+        self.assertEqual(before[0]["src"], hero.image_path)
         hero.is_active = False
         hero.save()
-        self.assertEqual(len(self.client.get("/api/hero/").json()), 8)
+        after = self.client.get("/api/hero/").json()
+        self.assertEqual(len(after), len(before) - 1)
+        self.assertNotIn(hero.image_path, [slide["src"] for slide in after])
 
     def test_published_content_and_gallery_render(self):
         draft = models.Publication.objects.create(title="Draft", slug="draft", publication_type="Blog")
@@ -101,12 +105,13 @@ class SiteTests(TestCase):
         block = models.ContentBlock.objects.get(key="contact-email")
         block.value = "new@example.org"
         block.save()
+        original_hero_count = models.HeroSlide.objects.count()
         models.HeroSlide.objects.first().delete()
         models.TeamMember.objects.first().delete()
         models.SurveyQuestion.objects.first().delete()
         call_command("seed_site", stdout=io.StringIO())
         self.assertEqual(models.ContentBlock.objects.get(pk=block.pk).value, "new@example.org")
-        self.assertEqual(models.HeroSlide.objects.count(), 8)
+        self.assertEqual(models.HeroSlide.objects.count(), original_hero_count - 1)
         self.assertEqual(models.TeamMember.objects.count(), 7)
         self.assertEqual(models.SurveyQuestion.objects.count(), 12)
 
@@ -127,7 +132,7 @@ class SiteTests(TestCase):
         owned = models.Publication.objects.create(owner=user, title="My assigned work", slug="mine", publication_type="Blog")
         hidden = models.Publication.objects.create(owner=other, title="Other private work", slug="other", publication_type="Blog")
         self.client.force_login(user)
-        dashboard = self.client.get("/team/")
+        dashboard = self.client.get(reverse("team-section", args=["publications"]))
         self.assertContains(dashboard, owned.title)
         self.assertNotContains(dashboard, hidden.title)
         self.assertEqual(self.client.get(f"/team/publications/{hidden.pk}/").status_code, 404)
@@ -146,7 +151,8 @@ class SiteTests(TestCase):
         self.assertEqual(self.client.get(f"/team/content/{block.pk}/").status_code, 200)
         self.assertEqual(self.client.get("/team/", {"q": "capacity"}).context["result_count"], 1)
         self.assertContains(self.client.get("/team/", {"q": "missing phrase"}), "No matching content.")
-        self.assertContains(self.client.get("/team/", {"q": "   "}), "Another item")
+        self.assertContains(self.client.get("/team/", {"q": "   "}), "Page content")
+        self.assertNotContains(self.client.get("/team/", {"q": "   "}), "Another item")
 
     def test_team_search_preserves_ownership_groups_and_literal_matching(self):
         user = self.user(roles=("Assigned page editors",))
@@ -264,7 +270,10 @@ class SiteTests(TestCase):
         self.assertIn("cover", form.errors)
         self.assertNotIn('href="javascript:', str(rich_text('<a href="javascript:alert(1)">bad</a>')))
 
-    def test_login_and_public_forms_are_rate_limited(self):
+    @patch("website.limits.time")
+    def test_login_and_public_forms_are_rate_limited(self, clock):
+        # Keep all attempts in one window even across a five-minute boundary.
+        clock.time.return_value = 1_800_000_000
         for _ in range(20):
             response = self.client.post("/team/login/", {"username": "missing", "password": "wrong"})
         self.assertEqual(response.status_code, 200)

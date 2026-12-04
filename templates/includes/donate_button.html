@@ -1,0 +1,5 @@
+{% if donations_enabled %}
+<a class="btn btn-primary feature-donate-button" href="{% url 'donate' %}">{{ donate_button_label }}</a>
+{% else %}
+<button class="btn btn-primary feature-donate-button" type="button" disabled aria-disabled="true">{{ donate_button_label }}</button>
+{% endif %}

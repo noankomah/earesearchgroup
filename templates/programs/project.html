@@ -1,0 +1,14 @@
+{% extends "pages/feature_base.html" %}{% load content_tags %}
+{% block page_title %}{{ project.title }}{% endblock %}{% block meta_description %}{{ project.summary }}{% endblock %}
+{% block extra_head %}{% if preview %}<meta name="robots" content="noindex, nofollow">{% endif %}{% endblock %}
+{% block content %}
+<div class="feature-container feature-compact"><nav class="feature-breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'programs-home' %}">Programs</a> / <a href="{% if preview %}{% url 'team-program-preview' program.pk %}{% else %}{{ program.get_absolute_url }}{% endif %}">{{ program.title }}</a> / <span aria-current="page">{{ project.title }}</span></nav>{% if preview %}<p class="feature-status">Team preview · content may not be published</p>{% endif %}
+{% if project.kind == 'plant_repository' %}
+<form class="feature-search" method="get" role="search"><label for="plant-search">Find a plant</label><input id="plant-search" type="search" name="q" value="{{ query }}" maxlength="150" placeholder="Common, botanical or local name"><button class="feature-button" type="submit">Search</button>{% if query %}<a href="{{ request.path }}">Clear</a>{% endif %}</form>
+<p>{{ plants.paginator.count }} plant record{{ plants.paginator.count|pluralize }}{% if query %} matching “{{ query }}”{% endif %}.</p>
+<div class="feature-grid">{% for plant in plants %}<article class="feature-card"><div class="feature-card-body"><h2><a href="{% if preview %}{% url 'team-plant-preview' plant.pk %}{% else %}{{ plant.get_absolute_url }}{% endif %}">{{ plant.common_name }}</a></h2>{% if plant.botanical_name %}<p><em>{{ plant.botanical_name }}</em></p>{% endif %}{% if plant.local_names %}<p>{{ plant.local_names|truncatechars:150 }}</p>{% endif %}<a class="feature-button" href="{% if preview %}{% url 'team-plant-preview' plant.pk %}{% else %}{{ plant.get_absolute_url }}{% endif %}">View plant</a></div></article>{% empty %}<p class="feature-empty">{% if query %}No plant records match this search. Try a different name.{% else %}The collection is being prepared. Reviewed plant records will appear here as they become available.{% endif %}</p>{% endfor %}</div>
+{% include "programs/pagination.html" with page_obj=plants %}
+{% else %}
+<h1 class="feature-content-title">{{ project.title }}</h1>{% if project.summary %}<p>{{ project.summary }}</p>{% endif %}
+{% if project.cover or project.cover_path %}<img class="feature-detail-image" src="{% picture project.cover project.cover_path %}" alt="{{ project.title }}">{% endif %}<div class="feature-prose">{{ project.body|rich_text }}</div>
+{% endif %}</div>{% endblock %}

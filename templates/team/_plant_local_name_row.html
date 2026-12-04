@@ -1,0 +1,15 @@
+<div class="plant-language-row" data-local-name-row>
+  {{ local_form.legacy_text }}
+  <div>
+    {{ local_form.language.errors }}
+    <label for="{{ local_form.language.id_for_label }}">Language</label>{{ local_form.language }}
+    <div data-custom-language {% if local_form.language.value != '__other__' %}hidden{% endif %}>
+      {{ local_form.custom_language.errors }}
+      <label for="{{ local_form.custom_language.id_for_label }}">Other language</label>{{ local_form.custom_language }}
+    </div>
+  </div>
+  <div>{{ local_form.name.errors }}<label for="{{ local_form.name.id_for_label }}">Plant name</label>{{ local_form.name }}</div>
+  <div class="plant-row-delete">{{ local_form.DELETE }}<label for="{{ local_form.DELETE.id_for_label }}">Remove this name</label></div>
+  <button type="button" class="btn plant-remove-row" data-remove-local-name>Remove</button>
+  {{ local_form.non_field_errors }}
+</div>

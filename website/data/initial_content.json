@@ -1340,9 +1340,9 @@
     {
       "key": "footer-image-001",
       "page": "footer",
-      "label": "assets/images/ea-logo-round-footer.png",
+      "label": "assets/images/earg-logo.png",
       "kind": "image",
-      "value": "assets/images/ea-logo-round-footer.png"
+      "value": "assets/images/earg-logo.png"
     },
     {
       "key": "footer-text-002",
@@ -1350,6 +1350,20 @@
       "label": "Effective Altruist Research Group is a non-profit research and academic development organization advancing research, mentorship, innovation and impact.",
       "kind": "text",
       "value": "Effective Altruist Research Group is a non-profit research and academic\n                development organization advancing research, mentorship, innovation and impact."
+    },
+    {
+      "key": "footer-legal-name",
+      "page": "footer",
+      "label": "Registered organisation name",
+      "kind": "text",
+      "value": "EFFECTIVE ALTRUIST RESEARCH GROUP LBG"
+    },
+    {
+      "key": "footer-registration-number",
+      "page": "footer",
+      "label": "Registration number",
+      "kind": "text",
+      "value": "CG088961225"
     },
     {
       "key": "footer-text-003",

@@ -1,13 +1,18 @@
 import csv
 import json
 from collections import Counter
+from functools import wraps
 from django import forms
-from django.contrib import admin
+from django.db import transaction
+from django.core.exceptions import PermissionDenied
+from django.contrib import admin, messages
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.urls import path
 from . import models
 from .widgets import RichTextWidget
+from .workspace_access import restricted_program_access
+from .homepage_positions import HomepagePositionError, HomepagePositionForm, lock_slideshow_state
 
 class RichTextAdminMixin:
     def formfield_for_dbfield(self, db_field, request, **kwargs):
@@ -20,7 +25,37 @@ class EARGAdminSite(admin.AdminSite):
     site_title = "EARG admin"
     index_title = "Content, people and access"
     def has_permission(self, request):
-        return request.user.is_active and request.user.is_staff and request.user.is_superuser
+        return request.user.is_active and request.user.is_staff and (
+            request.user.is_superuser or request.user.has_perm("website.manage_donation_settings")
+        ) and restricted_program_access(request.user) is None
+
+    def admin_view(self, view, cacheable=False):
+        protected_view = super().admin_view(view, cacheable=cacheable)
+
+        @wraps(view)
+        def restricted_view(request, *args, **kwargs):
+            if self.has_permission(request) and not request.user.is_superuser:
+                bound_to = getattr(view, "__self__", None)
+                payment_model = getattr(bound_to, "model", None) in {
+                    models.DonationSettings, models.Donation, models.DonationWebhookEvent,
+                }
+                account_view = bound_to is self and view.__name__ in {
+                    "index", "app_index", "logout", "password_change", "password_change_done",
+                }
+                if not payment_model and not account_view:
+                    raise PermissionDenied
+            return protected_view(request, *args, **kwargs)
+
+        return restricted_view
+
+    def get_app_list(self, request, app_label=None):
+        applications = super().get_app_list(request, app_label=app_label)
+        if request.user.is_superuser:
+            return applications
+        allowed = {"DonationSettings", "Donation", "DonationWebhookEvent"}
+        for application in applications:
+            application["models"] = [item for item in application["models"] if item["object_name"] in allowed]
+        return [application for application in applications if application["models"]]
 
 site = EARGAdminSite(name="admin")
 from django.contrib.auth.models import User, Group
@@ -31,6 +66,32 @@ site.register(Group, GroupAdmin)
 class AssignedAdmin(RichTextAdminMixin, admin.ModelAdmin):
     autocomplete_fields = ["owner", "editor_group"]
     save_on_top = True
+
+class HomepagePositionAdminMixin:
+    form = HomepagePositionForm
+
+    def save_model(self, request, obj, form, change):
+        lock_slideshow_state()
+        super().save_model(request, obj, form, change)
+        form.save_homepage_position()
+
+    def delete_model(self, request, obj):
+        with transaction.atomic():
+            lock_slideshow_state()
+            super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        with transaction.atomic():
+            lock_slideshow_state()
+            super().delete_queryset(request, queryset)
+
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        try:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        except HomepagePositionError as error:
+            # The enclosing admin transaction has rolled back before this runs.
+            self.message_user(request, " ".join(error.messages) + " Your changes were not saved. Please try again.", messages.ERROR)
+            return redirect(request.path)
 
 @admin.register(models.ContentBlock, site=site)
 class ContentBlockAdmin(AssignedAdmin):
@@ -46,9 +107,20 @@ class ContentBlockAdmin(AssignedAdmin):
         return False
 
 @admin.register(models.HeroSlide, site=site)
-class HeroSlideAdmin(AssignedAdmin):
-    list_display = ["title", "order", "is_active"]
-    list_editable = ["order", "is_active"]
+class HeroSlideAdmin(HomepagePositionAdminMixin, AssignedAdmin):
+    list_display = ["title", "category", "original_position", "is_active", "is_flyer"]
+    readonly_fields = ["original_position"]
+    list_filter = ["category", "is_active"]
+
+    def has_delete_permission(self, request, obj=None):
+        return (obj is None or obj.original_position is None) and super().has_delete_permission(request, obj)
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        # Original images are permanent fallbacks; allow individual deletion
+        # of replacement flyers without offering bulk deletion of originals.
+        actions.pop("delete_selected", None)
+        return actions
 
 @admin.register(models.TeamMember, site=site)
 class TeamMemberAdmin(AssignedAdmin):
@@ -68,7 +140,7 @@ class PublicationImageInline(admin.TabularInline):
     extra = 1
 
 @admin.register(models.Publication, site=site)
-class PublicationAdmin(AssignedAdmin):
+class PublicationAdmin(HomepagePositionAdminMixin, AssignedAdmin):
     list_display = ["title", "publication_type", "author", "is_published", "is_featured", "owner"]
     list_filter = ["publication_type", "is_published"]
     search_fields = ["title", "author", "summary"]
@@ -76,7 +148,7 @@ class PublicationAdmin(AssignedAdmin):
     inlines = [PublicationImageInline]
 
 @admin.register(models.Opportunity, site=site)
-class OpportunityAdmin(AssignedAdmin):
+class OpportunityAdmin(HomepagePositionAdminMixin, AssignedAdmin):
     list_display = ["title", "category", "status", "deadline", "is_published", "owner"]
     list_filter = ["category", "status", "is_published"]
     search_fields = ["title", "summary"]
@@ -94,7 +166,7 @@ class FounderStoryAdmin(admin.ModelAdmin):
         return not models.FounderStory.objects.exists()
 
 @admin.register(models.Event, site=site)
-class EventAdmin(AssignedAdmin):
+class EventAdmin(HomepagePositionAdminMixin, AssignedAdmin):
     list_display = ["title", "starts_at", "is_published", "owner"]
     prepopulated_fields = {"slug": ("title",)}
 
@@ -190,3 +262,9 @@ class SurveyResponseAdmin(admin.ModelAdmin):
                 bucket["counts"].update(value if isinstance(value, list) else [value])
         charts = [{"title": value["title"], "survey": value["survey"], "labels": list(value["counts"]), "values": list(value["counts"].values())} for value in buckets.values()]
         return render(request, "admin/survey_statistics.html", {**self.admin_site.each_context(request), "title": "Survey statistics", "form": form, "total": total, "charts": charts})
+
+
+# Registers payment settings and read-only financial records on this admin site.
+from . import donation_admin
+from .workspace_admin import register_workspace_admin
+register_workspace_admin(site)

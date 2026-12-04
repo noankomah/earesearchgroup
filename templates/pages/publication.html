@@ -264,19 +264,7 @@
                 backLink.href = `/publications.php#${route}`;
             }
 
-            const dropdownButtons = document.querySelectorAll(".nav-parent");
 
-            dropdownButtons.forEach(function (button) {
-                button.addEventListener("click", function () {
-                    if (window.innerWidth > 1024) return;
-
-                    const dropdown = button.closest(".nav-dropdown");
-
-                    if (dropdown) {
-                        dropdown.classList.toggle("is-open");
-                    }
-                });
-            });
 
             const galleryRoot = document.getElementById("publication-gallery-root");
 

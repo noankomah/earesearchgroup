@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.contrib.contenttypes.fields import GenericRelation
 from django.core.exceptions import ValidationError
 from django.db import models
 from .validators import validate_link, validate_image_size, validate_choices
@@ -35,15 +36,30 @@ class ContentBlock(AssignedContent):
             validate_link(self.value)
 
 class HeroSlide(AssignedContent):
+    CATEGORY_CHOICES = [("photo", "Photograph or custom slide"), ("opportunities", "All opportunities"), ("programs", "All programs"), ("events", "All events")]
     title = models.CharField(max_length=160, help_text="Internal label and accessible image description")
     image = models.ImageField(upload_to="hero/%Y/%m/", blank=True, validators=IMAGE_VALIDATORS)
     image_path = models.CharField(max_length=500, blank=True, validators=[validate_link], help_text="Existing image path or URL; upload takes priority")
     position = models.CharField(max_length=80, default="center center", help_text="CSS background-position, e.g. center 45%")
     order = models.PositiveIntegerField(default=0)
+    original_position = models.PositiveSmallIntegerField(null=True, blank=True, unique=True, editable=False,
+        choices=[(number, str(number)) for number in range(1, 10)],
+        help_text="The fixed position of this original slideshow image.")
+    homepage_placements = GenericRelation("website.HomepagePlacement")
     is_active = models.BooleanField(default=True)
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default="photo",
+        help_text="Category flyers appear once, while matching published content is available.")
+    link = models.CharField(max_length=500, blank=True, validators=[validate_link],
+        help_text="Optional destination for a custom slide. Category flyers use their listing automatically.")
+    is_flyer = models.BooleanField(default=False,
+        help_text="Show the complete image without cropping. Category flyers always use this display.")
     class Meta:
         ordering = ["order", "pk"]
+        constraints = [models.CheckConstraint(condition=models.Q(original_position__isnull=True) |
+            models.Q(original_position__gte=1, original_position__lte=9), name="homepage_original_position_range")]
     def clean(self):
+        if self.original_position is not None and self.category != "photo":
+            raise ValidationError("An original slideshow image must remain a photograph or custom slide.")
         if not self.image and not self.image_path:
             raise ValidationError("Upload an image or provide its path.")
     def __str__(self):
@@ -89,6 +105,13 @@ class PublishedContent(AssignedContent):
     summary = models.TextField(blank=True)
     is_featured = models.BooleanField(default=False)
     is_published = models.BooleanField(default=False)
+    show_on_homepage = models.BooleanField(default=False, verbose_name="Show separately in homepage slideshow",
+        help_text="Replace the original image at the chosen position while this record is published and available.")
+    homepage_placements = GenericRelation("website.HomepagePlacement")
+    homepage_image = models.ImageField(upload_to="homepage/%Y/%m/", blank=True, validators=IMAGE_VALIDATORS,
+        verbose_name="Homepage flyer")
+    homepage_image_path = models.CharField(max_length=500, blank=True, validators=[validate_link],
+        verbose_name="Existing homepage flyer path or URL", help_text="An upload takes priority. Otherwise the existing cover/event image is used.")
     created_at = models.DateTimeField(auto_now_add=True)
     legacy_id = models.PositiveBigIntegerField(null=True, blank=True, unique=True, editable=False)
     class Meta:
@@ -96,6 +119,14 @@ class PublishedContent(AssignedContent):
         ordering = ["-is_featured", "-created_at"]
     def __str__(self):
         return self.title
+    def clean(self):
+        super().clean()
+        if self.show_on_homepage and not any(getattr(self, field, None) for field in
+                ("homepage_image", "homepage_image_path", "cover", "cover_path", "cover_image", "image")):
+            from .program_models import Program
+            from .program_flyers import program_image_for
+            if not isinstance(self, Program) or not program_image_for(self):
+                raise ValidationError("Upload a homepage flyer or choose an existing image before showing this item on the homepage.")
 
 class Publication(PublishedContent):
     publication_type = models.CharField(max_length=20, choices=[(v, v) for v in ["Blog", "Newsletter", "Report"]])
@@ -228,3 +259,10 @@ class SurveyResponse(models.Model):
         ordering = ["-submitted_at"]
     def __str__(self):
         return f"Response {self.pk} — {self.submitted_at:%Y-%m-%d}"
+
+
+# Keep the feature implementations separate while exposing one Django model registry.
+from .donation_models import DonationSettings, Donation, DonationWebhookEvent
+from .program_models import Program, ResearchProject, Plant, PlantImage, PlantRevision
+from .workspace_models import ProgramWorkspaceAccess
+from .homepage_models import HomepagePlacement, HomepageSlideshowState

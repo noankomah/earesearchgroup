@@ -1,0 +1,26 @@
+{% extends "team/base.html" %}
+{% block title %}Edit program{% endblock %}
+{% block content %}
+{{ form.media }}
+<nav class="team-breadcrumb" aria-label="Breadcrumb">{% if not program_restricted %}<a href="{% url 'team-dashboard' %}">Workspace</a><span>/</span>{% endif %}<a href="{% url 'team-programs' %}">Programs</a><span>/</span>{% if program.pk %}<a href="{% url 'team-projects' program.pk %}">{{ program.title }}</a><span>/</span>{% endif %}<span aria-current="page">{% if program.pk %}Edit program{% else %}Add program{% endif %}</span></nav>
+<h1>{% if program.pk %}Edit {{ program.title }}{% else %}Add program{% endif %}</h1>
+{% if draft_only %}<p class="team-notice">This save will make the programme a draft for an authorised publisher to review. A draft programme and its projects are not visible on the public site.</p>{% endif %}
+<form class="team-edit" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+  {% for field in form.visible_fields %}
+    {% if field.name != 'owner' and field.name != 'editor_group' %}
+      <p>{{ field.label_tag }}{{ field }}{% if field.help_text %}<span class="helptext"{% if field.auto_id %} id="{{ field.auto_id }}_helptext"{% endif %}>{{ field.help_text }}</span>{% endif %}{{ field.errors }}</p>
+      {% if field.name == 'cover' and form.current_image_url %}<figure style="margin:0 0 1.2rem"><img src="{{ form.current_image_url }}" alt="Current program image" style="display:block;max-width:100%;max-height:220px;object-fit:contain"><figcaption class="helptext">Current image</figcaption></figure>{% endif %}
+    {% endif %}
+  {% endfor %}
+  {% if form.owner or form.editor_group %}
+    <details><summary>Editing access</summary>
+      {% if form.owner %}<p>{{ form.owner.label_tag }}{{ form.owner }}<span class="helptext">{{ form.owner.help_text }}</span>{{ form.owner.errors }}</p>{% endif %}
+      {% if form.editor_group %}<p>{{ form.editor_group.label_tag }}{{ form.editor_group }}<span class="helptext">{{ form.editor_group.help_text }}</span>{{ form.editor_group.errors }}</p>{% endif %}
+    </details>
+  {% endif %}
+  <button class="btn btn-primary" type="submit">Save program</button>
+</form>
+{% endblock %}

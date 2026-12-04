@@ -3,15 +3,21 @@
     <div class="container footer-grid">
 
         <div class="logo-text">
-            <img src="{% editable 'footer-image-001' %}" alt="EA Research Group Logo" class="footer-logo" />
+            <div class="footer-brand">
+                <div class="footer-logo-wrap">
+                    <img src="{% editable 'footer-image-001' %}" alt="EA Research Group Logo" class="footer-logo" />
+                </div>
+                <dl class="registration-details">
+                    <dt>Name:</dt>
+                    <dd>{% editable 'footer-legal-name' %}</dd>
+                    <dt>Reg. No.:</dt>
+                    <dd>{% editable 'footer-registration-number' %}</dd>
+                </dl>
+            </div>
             <div class="footer-copy">
                 <p>
                     {% editable 'footer-text-002' %}
                 </p>
-                <div class="registration-details">
-                    <p><strong>Name:</strong> EFFECTIVE ALTRUIST RESEARCH GROUP LBG</p>
-                    <p><strong>Reg No.</strong><br>CG088961225</p>
-                </div>
             </div>
         </div>
 

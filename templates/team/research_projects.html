@@ -1,0 +1,8 @@
+{% extends "team/base.html" %}
+{% block title %}{{ program.title }}{% endblock %}
+{% block content %}
+<nav class="team-breadcrumb" aria-label="Breadcrumb">{% if not program_restricted %}<a href="{% url 'team-dashboard' %}">Workspace</a><span>/</span>{% endif %}<a href="{% url 'team-programs' %}">Programs</a><span>/</span><span aria-current="page">{{ program.title }}</span></nav>
+<div class="team-heading team-page-heading"><h1>{{ program.title }}</h1><div class="team-hub-actions">{% if can_edit_program %}<a class="btn btn-primary" href="{% url 'team-program-edit' program.pk %}">Edit program details</a>{% endif %}{% if can_add %}<a class="btn btn-primary" href="{% url 'team-project-create' program.pk %}">Add project</a>{% endif %}<a class="team-secondary-link" href="{% url 'team-program-preview' program.pk %}">Preview program</a></div></div>
+<form class="team-search" method="get" role="search"><label for="project-search">Search projects</label><div class="team-search-controls"><input id="project-search" type="search" name="q" value="{{ query }}" maxlength="150" placeholder="Project name"><button class="btn btn-primary" type="submit">Search</button>{% if query %}<a href="{{ request.path }}">Clear</a>{% endif %}</div></form>
+<div class="team-items team-folder-grid">{% for project in projects %}<article class="info-card team-content-card team-folder-card"><h2>{{ project.title }}</h2><a class="btn btn-primary" href="{% url 'team-project-home' project.pk %}">Open project</a></article>{% empty %}<p class="team-empty">No matching projects are available in this program.{% if can_add %} Use Add project to begin.{% endif %}</p>{% endfor %}</div>
+{% endblock %}

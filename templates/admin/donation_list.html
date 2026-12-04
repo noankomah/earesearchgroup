@@ -1,0 +1,14 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+{% if donation_totals %}
+<section class="module" aria-label="Donation totals" style="margin-bottom:24px;max-width:720px">
+  <h2>Confirmed donations</h2>
+  <table style="width:100%"><thead><tr><th scope="col">Mode</th><th scope="col">Donations</th><th scope="col">Total (GHS)</th></tr></thead><tbody>
+    <tr><th scope="row">Live payments</th><td>{{ donation_totals.live_count }}</td><td>{{ donation_totals.live_amount|floatformat:2 }}</td></tr>
+    <tr><th scope="row">Test transactions</th><td>{{ donation_totals.test_count }}</td><td>{{ donation_totals.test_amount|floatformat:2 }}</td></tr>
+  </tbody></table>
+  <p style="padding:12px">Totals follow the current search and filters. Pending, failed, abandoned and refunded donations are excluded. Test transactions do not represent collected money.</p>
+</section>
+{% endif %}
+{{ block.super }}
+{% endblock %}

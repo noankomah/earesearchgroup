@@ -1,0 +1,16 @@
+{% extends "pages/feature_base.html" %}
+{% block page_title %}Donation confirmation{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex,nofollow">{% endblock %}
+{% block content %}
+<section class="feature-hero"><div class="container"><h1>{% if donation.status == "success" %}Thank you for your support{% elif donation.status == "refunded" %}Donation refunded{% else %}Donation status{% endif %}</h1></div></section>
+<section class="container"><article class="feature-card">
+  {% if donation.mode == "test" %}<p class="feature-status feature-status--warning">Test transaction — no real donation was collected.</p>{% endif %}
+  {% if donation.status == "success" %}<p class="feature-status">Payment confirmed.</p><p>{{ payment_settings.thank_you_message|linebreaksbr }}</p>
+  {% elif donation.status == "pending" %}<p class="feature-status feature-status--warning">Your payment has not yet been confirmed. If you completed checkout, please wait and refresh this page. Do not make another payment until you have checked the first one.</p>
+  {% elif donation.status == "refunded" %}<p>This donation has been refunded.</p>
+  {% else %}<p class="feature-status feature-status--warning">This payment was not confirmed as successful.</p>{% endif %}
+  <dl><dt>Reference</dt><dd>{{ donation.reference }}</dd><dt>Amount</dt><dd>GHS {{ donation.amount|floatformat:2 }}</dd><dt>Status</dt><dd>{{ donation.get_status_display }}</dd>{% if donation.confirmed_at %}<dt>Confirmed</dt><dd>{{ donation.confirmed_at }}</dd>{% endif %}</dl>
+  {% if donation.status == "success" %}{% if donation.receipt_sent_at %}<p>A receipt was sent to the email address you provided.</p>{% else %}<p>You can save or print this confirmation for your records.</p>{% endif %}{% endif %}
+  <p>Keep this private receipt link for your records. Contact us and quote the reference if you need help.</p><a class="feature-button feature-button--secondary" href="/">Return to website</a>
+</article></section>
+{% endblock %}
