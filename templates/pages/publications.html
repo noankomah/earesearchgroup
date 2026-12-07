@@ -12,11 +12,13 @@
     />
 
     <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
-    <link rel="stylesheet" href="/static/assets/css/publications.css?v=4">
+    <link rel="stylesheet" href="/static/assets/css/publications.css?v=5">
     <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
     {% include "includes/seo.html" %}
 </head>
   <script>
+    document.documentElement.classList.add("publication-reveal");
+
     document.addEventListener("DOMContentLoaded", function () {
       const dropdownButtons = document.querySelectorAll(".nav-parent");
       const routeLinks = document.querySelectorAll("[data-route-link]");
@@ -98,6 +100,28 @@
 
       showPublicationRoute();
       window.addEventListener("hashchange", showPublicationRoute);
+
+      const revealTargets = Array.from(document.querySelectorAll("#scholarship-opportunities .reveal, #scholarship-opportunities .reveal-children"));
+      if (revealTargets.length) {
+        if ("IntersectionObserver" in window) {
+          const revealObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+          revealTargets.forEach(function (target) {
+            revealObserver.observe(target);
+          });
+        } else {
+          revealTargets.forEach(function (target) {
+            target.classList.add("is-visible");
+          });
+        }
+      }
 
       const opportunitiesGrid = document.getElementById("public-opportunities-grid");
       const opportunitiesLoading = document.getElementById("opportunities-loading");
@@ -844,7 +868,7 @@
         hidden
       >
         <div class="container">
-          <div class="section-heading wide">
+          <div class="section-heading wide reveal reveal-left">
             <p class="eyebrow">{% editable 'publications-text-029' %}</p>
 
             <p>
@@ -900,7 +924,7 @@
             <div class="opportunity-viewport">
               <div
                 id="public-opportunities-grid"
-                class="opportunity-grid"
+                class="opportunity-grid reveal-children"
                 aria-live="polite"
               ></div>
             </div>
