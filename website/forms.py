@@ -19,7 +19,7 @@ class PublicationForm(forms.ModelForm):
 class OpportunityForm(forms.ModelForm):
     class Meta:
         model = Opportunity
-        fields = ["title", "slug", "category", "summary", "full_description", "deadline", "status", "country", "host_organization", "application_link"]
+        fields = ["title", "slug", "category", "summary", "full_description", "deadline", "status", "country", "host_organization", "application_link", "is_latest"]
         widgets = {"deadline": forms.DateInput(attrs={"type": "date"}), "full_description": RichTextWidget()}
 
 class TeamMemberForm(forms.ModelForm):

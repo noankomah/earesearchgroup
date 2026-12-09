@@ -20,6 +20,18 @@ export DJANGO_DEBUG=1
 
 Open `http://127.0.0.1:8000/`. Administration is at `/admin/`; the team login is at `/team/login/`. No accounts or passwords are shipped. A fresh checkout does not include a virtual environment, local database or administrator account. Follow the commands above to prepare them. The seed command adds the original website content without replacing later admin edits.
 
+## Database updates after pulling changes
+
+Some releases include new migrations or seeded content. After pulling such a release, always run **both** commands before testing or deploying:
+
+```bash
+export DJANGO_DEBUG=1
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_site
+```
+
+`migrate` applies database schema changes. `seed_site` adds missing initial content without overwriting administrator edits. For production, follow the later-updates commands in [deploy/OVH_DEPLOY.md](deploy/OVH_DEPLOY.md) and run them as the service user. The partner page update, for example, needs migrations `0004_opportunity_is_latest` and `0005_partner_navigation`, plus the seeded `partner` ContentBlocks.
+
 The `.env.example` file documents configuration. Django does **not** automatically read `.env`; export values in your shell or use the supplied systemd `EnvironmentFile` on OVH. `DJANGO_DEBUG=0` is the default and requires a secret key. Keep local debug mode off on the server.
 
 ## What administrators can change

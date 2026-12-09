@@ -251,8 +251,9 @@ main[aria-label="Publications"] .value-card p {
 .opportunity-card-heading,
 .opportunity-detail-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -271,6 +272,54 @@ main[aria-label="Publications"] .value-card p {
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.opportunity-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.opportunity-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.opportunity-badge--latest {
+  color: #3d2a00;
+  background: var(--gold);
+}
+
+.opportunity-badge--new {
+  color: var(--white);
+  background: var(--green-700);
+}
+
+.opportunity-badge--closing {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.opportunity-badge--closed {
+  color: #4b5563;
+  background: #e5e7eb;
+}
+
+.opportunity-badge--featured {
+  color: var(--green-900);
+  background: #eef5f1;
 }
 
 .opportunity-featured-badge {

@@ -12,7 +12,7 @@
     />
 
     <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
-    <link rel="stylesheet" href="/static/assets/css/publications.css?v=5">
+    <link rel="stylesheet" href="/static/assets/css/publications.css?v=9">
     <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
     {% include "includes/seo.html" %}
 </head>
@@ -181,6 +181,26 @@
         }
       }
 
+      function opportunityBadgesMarkup(opportunity) {
+        const badges = Array.isArray(opportunity.badges)
+          ? opportunity.badges
+          : [];
+
+        if (!badges.length) {
+          return "";
+        }
+
+        return `
+          <div class="opportunity-badges">
+            ${badges.map(function (badge) {
+              const kind = String(badge.kind || "").replace(/[^a-z-]/gi, "");
+
+              return `<span class="opportunity-badge opportunity-badge--${kind}">${escapeHtml(badge.label)}</span>`;
+            }).join("")}
+          </div>
+        `;
+      }
+
       function createOpportunityCard(opportunity) {
         const article = document.createElement("article");
         article.className = "opportunity-card";
@@ -200,11 +220,7 @@
               ${escapeHtml(opportunity.category)}
             </p>
 
-            ${
-              Number(opportunity.is_featured) === 1
-                ? '<span class="opportunity-featured-badge">Featured</span>'
-                : ""
-            }
+            ${opportunityBadgesMarkup(opportunity)}
           </div>
 
           <h3>${escapeHtml(opportunity.title)}</h3>

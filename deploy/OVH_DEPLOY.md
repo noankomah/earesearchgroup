@@ -309,6 +309,27 @@ systemctl start earg
 systemctl status earg --no-pager
 ```
 
+### Database changes in this release
+
+The partner page and opportunity badges use database-backed records. Always run `migrate` before `seed_site`; do not run one without the other.
+
+- `0004_opportunity_is_latest` adds the `Latest` flag to opportunities.
+- `0005_partner_navigation` adds **Partner With Us** to the header and footer.
+- `seed_site` creates the `partner` page ContentBlocks, including the current donations-coming-soon note. It only adds missing blocks and preserves later admin edits.
+
+Confirm the update on the server:
+
+```bash
+cd /srv/earg
+set -a
+. /etc/earg.env
+set +a
+runuser -u earg -g www-data -- /srv/earg/.venv/bin/python manage.py showmigrations website
+runuser -u earg -g www-data -- /srv/earg/.venv/bin/python manage.py shell -c "from website.models import ContentBlock, NavigationLink; print('partner blocks:', ContentBlock.objects.filter(page='partner').count()); print('partner links:', list(NavigationLink.objects.filter(label='Partner With Us').values_list('location', flat=True)))"
+```
+
+All website migrations should be marked `[X]`, `partner blocks` should be `21`, and `partner links` should include `header` and `footer`. Then open `/partner.php` and confirm the page, navigation links, disabled Donate button and “Online donations are coming soon” note.
+
 Recheck the website and live submissions. `seed_site` preserves later content edits. Review any changes to `deploy/` separately instead of overwriting your customized domain/configuration; reload Nginx or systemd only when their actual installed configuration changes.
 
 If a step fails after stopping the service, inspect the error and resolve it before proceeding. The database and uploads remain backed up. A rollback involving migrations requires assessing database compatibility or restoring the matching database backup; do not blindly check out older code against a migrated schema.

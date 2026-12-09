@@ -1,6 +1,8 @@
+from datetime import timedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 from .validators import validate_link, validate_image_size, validate_choices
 
 IMAGE_VALIDATORS = [validate_image_size]
@@ -129,9 +131,36 @@ class Opportunity(PublishedContent):
     country = models.CharField(max_length=180, blank=True)
     host_organization = models.CharField(max_length=240, blank=True)
     application_link = models.CharField(max_length=500, blank=True, validators=[validate_link])
+    is_latest = models.BooleanField(default=False, help_text="Show a Latest badge on this opportunity.")
     class Meta(PublishedContent.Meta):
         verbose_name_plural = "Opportunities"
         permissions = [("publish_opportunity", "Can publish opportunities")]
+
+    @property
+    def badges(self):
+        badges = []
+        today = timezone.localdate()
+
+        if self.is_latest:
+            badges.append({"label": "Latest", "kind": "latest"})
+        elif self.created_at and timezone.now() - self.created_at <= timedelta(days=14):
+            badges.append({"label": "New", "kind": "new"})
+
+        if self.deadline:
+            days_left = (self.deadline - today).days
+            if days_left < 0 or self.status == "Closed":
+                badges.append({"label": "Closed", "kind": "closed"})
+            elif days_left <= 7 or self.status == "Closing Soon":
+                badges.append({"label": "Closing soon", "kind": "closing"})
+        elif self.status == "Closed":
+            badges.append({"label": "Closed", "kind": "closed"})
+        elif self.status == "Closing Soon":
+            badges.append({"label": "Closing soon", "kind": "closing"})
+
+        if self.is_featured:
+            badges.append({"label": "Featured", "kind": "featured"})
+
+        return badges
 
 class FounderStory(models.Model):
     founder_name = models.CharField(max_length=180)

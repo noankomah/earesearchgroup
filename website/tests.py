@@ -34,7 +34,7 @@ class SiteTests(TestCase):
         return data
 
     def test_pages_and_clean_routes_render(self):
-        for url in ["/", "/index.php", "/about.php", "/about/", "/programs.php", "/programs/", "/publications.php", "/publications/", "/events.php", "/survey.php", "/survey/", "/team/login/"]:
+        for url in ["/", "/index.php", "/about.php", "/about/", "/programs.php", "/programs/", "/publications.php", "/publications/", "/events.php", "/partner.php", "/partner/", "/survey.php", "/survey/", "/team/login/"]:
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
@@ -86,9 +86,11 @@ class SiteTests(TestCase):
         self.assertContains(response, 'id="publication-gallery-root"', count=1)
         self.assertEqual(self.client.get("/publications/published/").status_code, 200)
         self.assertEqual(self.client.get("/api/publications.php?type=Invalid").status_code, 422)
-        opportunity = models.Opportunity.objects.create(title="Scholarship", slug="scholarship", category="Scholarship", is_published=True)
+        opportunity = models.Opportunity.objects.create(title="Scholarship", slug="scholarship", category="Scholarship", is_published=True, is_latest=True)
         self.assertContains(self.client.get("/opportunity.php?slug=scholarship"), "Scholarship")
-        self.assertEqual(self.client.get("/api/opportunities.php").json()["count"], 1)
+        opportunities = self.client.get("/api/opportunities.php").json()
+        self.assertEqual(opportunities["count"], 1)
+        self.assertEqual(opportunities["opportunities"][0]["badges"], [{"label": "Latest", "kind": "latest"}])
 
     def test_founder_story_and_events(self):
         self.assertEqual(self.client.get("/founder-story.php").status_code, 404)

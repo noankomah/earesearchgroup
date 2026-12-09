@@ -72,9 +72,21 @@ def publications_api(request):
 @require_GET
 def opportunities_api(request):
     items = models.Opportunity.objects.filter(is_published=True).order_by("-is_featured", F("deadline").asc(nulls_last=True), "-created_at")
-    data = list(items.values("title", "slug", "category", "summary", "deadline", "status", "country", "host_organization", "application_link", "is_featured", "created_at"))
-    for row in data:
-        row["application_link"] = public_url(row["application_link"])
+    data = [{
+        "title": item.title,
+        "slug": item.slug,
+        "category": item.category,
+        "summary": item.summary,
+        "deadline": item.deadline,
+        "status": item.status,
+        "country": item.country,
+        "host_organization": item.host_organization,
+        "application_link": public_url(item.application_link),
+        "is_featured": item.is_featured,
+        "is_latest": item.is_latest,
+        "badges": item.badges,
+        "created_at": item.created_at,
+    } for item in items]
     return JsonResponse({"success": True, "count": len(data), "opportunities": data})
 
 @require_GET
@@ -185,7 +197,7 @@ def robots(request):
 @require_GET
 def sitemap(request):
     from urllib.parse import urlencode
-    paths = ["/", ABOUT_PATHS["who-we-are"], ABOUT_PATHS["contact-us"]]
+    paths = ["/", ABOUT_PATHS["who-we-are"], ABOUT_PATHS["contact-us"], "/partner.php"]
     if models.TeamMember.objects.filter(section="board", is_active=True).exists():
         paths.append(ABOUT_PATHS["governing-board"])
     if models.TeamMember.objects.filter(section="team", is_active=True).exists():

@@ -84,14 +84,14 @@ class IndexedUrlTests(TestCase):
 
     def test_public_aliases_point_to_the_old_canonical_page_address(self):
         story = models.FounderStory.objects.create(founder_name="Founder", is_published=True)
-        for path, canonical in [("/index.php", "/"), ("/publications/", "/publications.php"), ("/events/", "/events.php"), ("/programs/", "/programs.php"), ("/founder-story/", FOUNDER_PATH), ("/founder-story.php", FOUNDER_PATH)]:
+        for path, canonical in [("/index.php", "/"), ("/publications/", "/publications.php"), ("/events/", "/events.php"), ("/programs/", "/programs.php"), ("/partner/", "/partner.php"), ("/founder-story/", FOUNDER_PATH), ("/founder-story.php", FOUNDER_PATH)]:
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(PageDetails(response.content.decode()).canonicals, ["http://testserver" + canonical])
 
     def test_sitemap_retains_meaningful_original_addresses_and_omits_empty_pages(self):
         locations = self.locations()
-        expected = ["/", *ABOUT_PATHS.values()]
+        expected = ["/", *ABOUT_PATHS.values(), "/partner.php"]
         self.assertCountEqual(locations, ["http://testserver" + path for path in expected])
         self.assertNotIn("http://testserver/events.php", locations)
         self.assertNotIn("http://testserver/programs.php", locations)
@@ -99,6 +99,7 @@ class IndexedUrlTests(TestCase):
         self.assertNotIn("http://testserver" + FOUNDER_PATH, locations)
         for path in ["/programs.php", "/events.php", "/publications.php"]:
             self.assertContains(self.client.get(path), '<meta name="robots" content="noindex, follow">', html=True)
+        self.assertNotContains(self.client.get("/partner.php"), '<meta name="robots" content="noindex, follow">', html=True)
 
     def test_sitemap_only_adds_published_content_at_existing_addresses(self):
         models.FounderStory.objects.create(founder_name="Founder", is_published=True)
@@ -118,7 +119,7 @@ class IndexedUrlTests(TestCase):
 
     def test_public_navigation_uses_old_about_addresses(self):
         response = self.client.get("/")
-        for path in [*ABOUT_PATHS.values(), FOUNDER_PATH]:
+        for path in [*ABOUT_PATHS.values(), FOUNDER_PATH, "/partner.php"]:
             self.assertContains(response, f'href="{path}"')
         self.assertNotContains(response, 'href="/about.php#')
         self.assertNotContains(response, 'href="/founder-story.php"')

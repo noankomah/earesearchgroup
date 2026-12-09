@@ -1,0 +1,152 @@
+{% load content_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>{% editable 'partner-text-001' %}</title>
+
+  <meta name="description" content="{% editable 'partner-meta-description' %}" />
+
+  <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
+  <link rel="stylesheet" href="/static/assets/css/partner.css?v=1">
+
+  <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
+  {% include "includes/seo.html" %}
+</head>
+
+<body>
+  {% include "includes/navbar.html" %}
+
+  <main class="partner-page">
+    <section class="about-route partner-hero" id="become-a-partner">
+      <div class="container">
+        <div class="section-heading wide partner-heading reveal reveal-left">
+          <p class="eyebrow">{% editable 'partner-text-002' %}</p>
+          <h1>{% editable 'partner-text-003' %}</h1>
+          <p>{% editable 'partner-text-004' %}</p>
+        </div>
+
+        <div class="identity-grid partner-options">
+          <article class="identity-card partner-card reveal reveal-left">
+            <span>01</span>
+            <h3>{% editable 'partner-text-005' %}</h3>
+            <p>{% editable 'partner-text-006' %}</p>
+            <a class="btn btn-primary partner-card-action" href="{% editable 'partner-link-007' %}">
+              {% editable 'partner-text-008' %}
+            </a>
+          </article>
+
+          <article class="identity-card partner-card reveal reveal-right">
+            <span>02</span>
+            <h3>{% editable 'partner-text-009' %}</h3>
+            <p>{% editable 'partner-text-010' %}</p>
+            <a class="btn btn-primary partner-card-action" href="{% editable 'partner-link-011' %}">
+              {% editable 'partner-text-012' %}
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-route partner-fund" id="fund-our-work">
+      <div class="container partner-fund-grid">
+        <div class="partner-fund-copy reveal reveal-left">
+          <p class="eyebrow">{% editable 'partner-text-013' %}</p>
+          <h2>{% editable 'partner-text-014' %}</h2>
+          <p>{% editable 'partner-text-015' %}</p>
+        </div>
+
+        <div class="partner-donate-card reveal reveal-right">
+          <p>{% editable 'partner-text-016' %}</p>
+          <button type="button" class="btn btn-primary partner-donate-button" disabled title="Online donations are coming soon">
+            {% editable 'partner-text-018' %}
+          </button>
+          <a class="partner-contact-link" href="{% editable 'partner-link-019' %}">
+            {% editable 'partner-text-020' %}
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {% include "includes/footer.html" %}
+
+  <script>
+    document.documentElement.classList.add("partner-reveal");
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const year = document.getElementById("year");
+      const dropdowns = document.querySelectorAll(".nav-dropdown");
+      const routeLinks = document.querySelectorAll("[data-route-link]");
+      const mainNav = document.querySelector(".main-nav");
+      const menuToggle = document.querySelector(".menu-toggle");
+      const revealTargets = Array.from(document.querySelectorAll(".partner-page .reveal"));
+
+      if (year) {
+        year.textContent = new Date().getFullYear();
+      }
+
+      dropdowns.forEach(function (dropdown) {
+        const parent = dropdown.querySelector(".nav-parent");
+
+        if (!parent) return;
+
+        parent.addEventListener("click", function (event) {
+          if (window.innerWidth > 1024) return;
+
+          event.preventDefault();
+
+          dropdowns.forEach(function (otherDropdown) {
+            if (otherDropdown !== dropdown) {
+              otherDropdown.classList.remove("is-open");
+            }
+          });
+
+          dropdown.classList.toggle("is-open");
+        });
+      });
+
+      routeLinks.forEach(function (link) {
+        link.addEventListener("click", function () {
+          if (window.innerWidth <= 1024) {
+            if (mainNav) {
+              mainNav.classList.remove("is-open");
+            }
+
+            document.querySelectorAll(".nav-dropdown.is-open").forEach(function (dropdown) {
+              dropdown.classList.remove("is-open");
+            });
+
+            if (menuToggle) {
+              menuToggle.setAttribute("aria-expanded", "false");
+            }
+          }
+        });
+      });
+
+      if (revealTargets.length) {
+        if ("IntersectionObserver" in window) {
+          const revealObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+          revealTargets.forEach(function (target) {
+            revealObserver.observe(target);
+          });
+        } else {
+          revealTargets.forEach(function (target) {
+            target.classList.add("is-visible");
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

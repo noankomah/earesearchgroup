@@ -35,7 +35,7 @@ def canonical_path(request):
         return ABOUT_PATHS["who-we-are"]
     if path in {"/founder-story.php", "/founder-story/"}:
         return FOUNDER_PATH
-    for name in ("programs", "publications", "events", "survey"):
+    for name in ("programs", "publications", "events", "survey", "partner"):
         if path in {f"/{name}.php", f"/{name}/"}:
             return f"/{name}.php"
     match = request.resolver_match

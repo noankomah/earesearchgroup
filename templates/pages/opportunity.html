@@ -15,7 +15,7 @@
     >
 
     <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
-    <link rel="stylesheet" href="/static/assets/css/publications.css?v=3">
+    <link rel="stylesheet" href="/static/assets/css/publications.css?v=9">
     <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
   {% include "includes/seo.html" %}
 </head>
@@ -43,10 +43,14 @@
                                 {{ opportunity.category }}
                             </p>
 
-                            {% if opportunity.is_featured %}
-                                <span class="opportunity-featured-badge">
-                                    {% editable 'opportunity-text-003' %}
-                                </span>
+                            {% if opportunity.badges %}
+                                <div class="opportunity-badges">
+                                    {% for badge in opportunity.badges %}
+                                        <span class="opportunity-badge opportunity-badge--{{ badge.kind }}">
+                                            {{ badge.label }}
+                                        </span>
+                                    {% endfor %}
+                                </div>
                             {% endif %}
                         </div>
 

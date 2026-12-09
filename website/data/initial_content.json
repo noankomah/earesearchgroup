@@ -1310,6 +1310,153 @@
       "value": "Register"
     },
     {
+      "key": "partner-text-001",
+      "page": "partner",
+      "label": "Become a Partner | EA Research Group",
+      "kind": "text",
+      "value": "Become a Partner | EA Research Group"
+    },
+    {
+      "key": "partner-meta-description",
+      "page": "partner",
+      "label": "Partner with EA Research Group on a program you lead or one of ours, or fund our work supporting young researchers and community-led solutions.",
+      "kind": "text",
+      "value": "Partner with EA Research Group on a program you lead or one of ours, or fund our work supporting young researchers and community-led solutions."
+    },
+    {
+      "key": "partner-text-002",
+      "page": "partner",
+      "label": "Become a Partner",
+      "kind": "text",
+      "value": "Become a Partner"
+    },
+    {
+      "key": "partner-text-003",
+      "page": "partner",
+      "label": "Partner with us on a program you have or partner with ours.",
+      "kind": "text",
+      "value": "Partner with us on a program you have or partner with ours."
+    },
+    {
+      "key": "partner-text-004",
+      "page": "partner",
+      "label": "We work with organisations, institutions and funders who share our belief that research and mentorship can unlock opportunity.",
+      "kind": "text",
+      "value": "We work with organisations, institutions and funders who share our belief that research and mentorship can unlock opportunity."
+    },
+    {
+      "key": "partner-text-005",
+      "page": "partner",
+      "label": "Partner on your program",
+      "kind": "text",
+      "value": "Partner on your program"
+    },
+    {
+      "key": "partner-text-006",
+      "page": "partner",
+      "label": "Already have a program that needs research support, mentorship, delivery capacity or community reach? Bring it to us and we will help you shape and strengthen it.",
+      "kind": "text",
+      "value": "Already have a program that needs research support, mentorship, delivery capacity or community reach? Bring it to us and we will help you shape and strengthen it."
+    },
+    {
+      "key": "partner-link-007",
+      "page": "partner",
+      "label": "about.php#contact-us",
+      "kind": "link",
+      "value": "about.php#contact-us"
+    },
+    {
+      "key": "partner-text-008",
+      "page": "partner",
+      "label": "Discuss your program",
+      "kind": "text",
+      "value": "Discuss your program"
+    },
+    {
+      "key": "partner-text-009",
+      "page": "partner",
+      "label": "Partner on our programs",
+      "kind": "text",
+      "value": "Partner on our programs"
+    },
+    {
+      "key": "partner-text-010",
+      "page": "partner",
+      "label": "Support, co-deliver or scale one of EARG's programs. Your expertise, network or resources can help more young people access research, mentorship and opportunity.",
+      "kind": "text",
+      "value": "Support, co-deliver or scale one of EARG's programs. Your expertise, network or resources can help more young people access research, mentorship and opportunity."
+    },
+    {
+      "key": "partner-link-011",
+      "page": "partner",
+      "label": "about.php#contact-us",
+      "kind": "link",
+      "value": "about.php#contact-us"
+    },
+    {
+      "key": "partner-text-012",
+      "page": "partner",
+      "label": "Support an EARG program",
+      "kind": "text",
+      "value": "Support an EARG program"
+    },
+    {
+      "key": "partner-text-013",
+      "page": "partner",
+      "label": "Fund our work",
+      "kind": "text",
+      "value": "Fund our work"
+    },
+    {
+      "key": "partner-text-014",
+      "page": "partner",
+      "label": "Help us turn research into opportunity.",
+      "kind": "text",
+      "value": "Help us turn research into opportunity."
+    },
+    {
+      "key": "partner-text-015",
+      "page": "partner",
+      "label": "Your support helps us mentor young researchers, run community-led research and create pathways into education and meaningful work.",
+      "kind": "text",
+      "value": "Your support helps us mentor young researchers, run community-led research and create pathways into education and meaningful work."
+    },
+    {
+      "key": "partner-text-016",
+      "page": "partner",
+      "label": "Online donations are coming soon. In the meantime, talk to us about funding a specific program.",
+      "kind": "text",
+      "value": "Online donations are coming soon. In the meantime, talk to us about funding a specific program."
+    },
+    {
+      "key": "partner-link-017",
+      "page": "partner",
+      "label": "mailto:earesearchgrp24@gmail.com?subject=Donation%20to%20EA%20Research%20Group",
+      "kind": "link",
+      "value": "mailto:earesearchgrp24@gmail.com?subject=Donation%20to%20EA%20Research%20Group"
+    },
+    {
+      "key": "partner-text-018",
+      "page": "partner",
+      "label": "Donate",
+      "kind": "text",
+      "value": "Donate"
+    },
+    {
+      "key": "partner-link-019",
+      "page": "partner",
+      "label": "about.php#contact-us",
+      "kind": "link",
+      "value": "about.php#contact-us"
+    },
+    {
+      "key": "partner-text-020",
+      "page": "partner",
+      "label": "Talk to us about funding",
+      "kind": "text",
+      "value": "Talk to us about funding"
+    },
+    {
       "key": "header-link-001",
       "page": "header",
       "label": "index.php",
