@@ -251,8 +251,9 @@ main[aria-label="Publications"] .value-card p {
 .opportunity-card-heading,
 .opportunity-detail-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -271,6 +272,54 @@ main[aria-label="Publications"] .value-card p {
   line-height: 1;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.opportunity-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.opportunity-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 6px 10px;
+
+  border-radius: 999px;
+
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.opportunity-badge--latest {
+  color: #3d2a00;
+  background: var(--gold);
+}
+
+.opportunity-badge--new {
+  color: var(--white);
+  background: var(--green-700);
+}
+
+.opportunity-badge--closing {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.opportunity-badge--closed {
+  color: #4b5563;
+  background: #e5e7eb;
+}
+
+.opportunity-badge--featured {
+  color: var(--green-900);
+  background: #eef5f1;
 }
 
 .opportunity-featured-badge {
@@ -1515,5 +1564,53 @@ body.publication-no-scroll {
 
   .publication-detail-images .publication-gallery {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+.publication-reveal #scholarship-opportunities .reveal,
+.publication-reveal #scholarship-opportunities .reveal-children > * {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 1100ms cubic-bezier(0.16, 1, 0.3, 1), transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.publication-reveal #scholarship-opportunities .reveal-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.publication-reveal #scholarship-opportunities .reveal.is-visible,
+.publication-reveal #scholarship-opportunities .reveal-children.is-visible > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.publication-reveal #scholarship-opportunities .reveal-children > *:nth-child(2) {
+  --reveal-delay: 140ms;
+}
+
+.publication-reveal #scholarship-opportunities .reveal-children > *:nth-child(3) {
+  --reveal-delay: 280ms;
+}
+
+.publication-reveal #scholarship-opportunities .reveal-children > *:nth-child(4) {
+  --reveal-delay: 420ms;
+}
+
+.publication-reveal #scholarship-opportunities .reveal-children > *:nth-child(5) {
+  --reveal-delay: 560ms;
+}
+
+.publication-reveal #scholarship-opportunities .reveal-children > *:nth-child(6) {
+  --reveal-delay: 700ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publication-reveal #scholarship-opportunities .reveal,
+  .publication-reveal #scholarship-opportunities .reveal-left,
+  .publication-reveal #scholarship-opportunities .reveal-children > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

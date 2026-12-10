@@ -219,15 +219,25 @@ class HomepageSetupTests(TestCase):
 class HistoricalHomepageUpgradeTests(TransactionTestCase):
     """Exercise the actual 0007-to-0009 database upgrade, not only current models."""
 
+    def migrate_homepage_to(self, migration):
+        # Moving back along the homepage branch leaves the independent partner
+        # branch applied. Include it in the historical state so model fields
+        # agree with the database schema (including Opportunity.is_latest).
+        targets = [
+            ("website", migration),
+            ("website", "0005_partner_navigation"),
+        ]
+        executor = MigrationExecutor(connection)
+        executor.migrate(targets)
+        return executor.loader.project_state(targets).apps
+
     def tearDown(self):
         executor = MigrationExecutor(connection)
         executor.migrate(executor.loader.graph.leaf_nodes())
         super().tearDown()
 
     def test_0007_upgrade_restores_nine_originals_and_places_selected_content_first(self):
-        executor = MigrationExecutor(connection)
-        executor.migrate([("website", "0007_homepage_defaults")])
-        apps = executor.loader.project_state([("website", "0007_homepage_defaults")]).apps
+        apps = self.migrate_homepage_to("0007_homepage_defaults")
         Block = apps.get_model("website", "ContentBlock")
         Hero = apps.get_model("website", "HeroSlide")
         Opportunity = apps.get_model("website", "Opportunity")
@@ -247,9 +257,7 @@ class HistoricalHomepageUpgradeTests(TransactionTestCase):
             category="Scholarship", show_on_homepage=True, homepage_image_path="assets/scholarship.png")
         self.assertEqual(Hero.objects.filter(category="photo", is_active=False).count(), 5)
 
-        executor = MigrationExecutor(connection)
-        executor.migrate([("website", "0009_fixed_homepage_defaults")])
-        apps = executor.loader.project_state([("website", "0009_fixed_homepage_defaults")]).apps
+        apps = self.migrate_homepage_to("0009_fixed_homepage_defaults")
         Hero = apps.get_model("website", "HeroSlide")
         Placement = apps.get_model("website", "HomepagePlacement")
         Block = apps.get_model("website", "ContentBlock")

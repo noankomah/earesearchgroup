@@ -149,8 +149,8 @@ class PublicationAdmin(HomepagePositionAdminMixin, AssignedAdmin):
 
 @admin.register(models.Opportunity, site=site)
 class OpportunityAdmin(HomepagePositionAdminMixin, AssignedAdmin):
-    list_display = ["title", "category", "status", "deadline", "is_published", "owner"]
-    list_filter = ["category", "status", "is_published"]
+    list_display = ["title", "category", "status", "deadline", "is_latest", "is_published", "owner"]
+    list_filter = ["category", "status", "is_latest", "is_published"]
     search_fields = ["title", "summary"]
     prepopulated_fields = {"slug": ("title",)}
 

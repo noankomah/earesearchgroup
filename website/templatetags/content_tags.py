@@ -1,4 +1,5 @@
 from django import template
+from django.templatetags.static import static
 from website.content import public_url, rich_text, image_url
 from website.program_flyers import program_image_for
 register = template.Library()
@@ -36,3 +37,11 @@ def impact_stats(context):
         if target > 0:
             items.append({"label": label, "value": value, "target": target})
     return items
+
+
+@register.filter
+def logo_url(value):
+    """Refresh the cropped legacy logo while preserving custom logo URLs."""
+    if value == static("assets/images/earg-logo-transparent.png"):
+        return f"{value}?v=2"
+    return value

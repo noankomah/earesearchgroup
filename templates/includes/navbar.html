@@ -3,7 +3,8 @@
     <div class="container header-inner">
 
         <a href="{% editable 'header-link-001' %}" class="brand" aria-label="EA Research Group home">
-            <img src="{% editable 'header-image-002' %}" alt="EA Research Group Logo" class="brand-logo" />
+            {% editable 'header-image-002' as header_logo %}
+                    <img src="{{ header_logo|logo_url }}" alt="EA Research Group Logo" class="brand-logo" />
             <span class="brand-text">
                 <strong>{% editable 'header-text-003' %}</strong>
                 <small>{% editable 'header-text-004' %}</small>

@@ -9,7 +9,7 @@
 
   <meta name="description" content="{% editable 'about-meta-description' %}" />
 
-  <link rel="stylesheet" href="/static/assets/css/about.css?v=7">
+  <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
 
   <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
   {% include "includes/seo.html" %}
@@ -125,14 +125,14 @@
       {% if not standalone_section or standalone_section == 'our-team' %}
       <section class="about-route{% if initial_route == 'our-team' %} is-active{% endif %}" id="our-team" data-route="our-team"{% if initial_route != 'our-team' %} hidden{% endif %}>
         <div class="container">
-          <div class="section-heading centered">
+          <div class="section-heading centered reveal">
             <h2>{% editable 'about-text-029' %}</h2>
             <p>
               {% editable 'about-text-030' %}
             </p>
           </div>
 
-          <div class="team-grid" aria-label="Executive team members">{% for person in team_members %}{% include "includes/person.html" %}{% endfor %}</div>
+          <div class="team-grid reveal-children" aria-label="Executive team members">{% for person in team_members %}{% include "includes/person.html" %}{% endfor %}</div>
         </div>
       </section>
       {% endif %}
@@ -141,14 +141,14 @@
       {% if not standalone_section or standalone_section == 'contact-us' %}
       <section class="about-route{% if initial_route == 'contact-us' %} is-active{% endif %}" id="contact-us" data-route="contact-us"{% if initial_route != 'contact-us' %} hidden{% endif %}>
         <div class="container contact-grid">
-          <div class="contact-info">
+          <div class="contact-info reveal reveal-left">
             <!--<p class="eyebrow">Contact Us</p> -->
             <h2>{% editable 'about-text-031' %}</h2>
             <p>
               {% editable 'about-text-032' %}
             </p>
 
-            <div class="contact-list">
+            <div class="contact-list reveal-children">
               <div>
                 <span>{% editable 'about-text-033' %}</span>
                 <a href="mailto:{% editable 'contact-email' %}">{% editable 'contact-email' %}</a>
@@ -166,7 +166,7 @@
             </div>
           </div>
 
-          <form class="contact-form" action="{% url 'contact-submit' %}" method="post">{% csrf_token %}
+          <form class="contact-form reveal reveal-right" action="{% url 'contact-submit' %}" method="post">{% csrf_token %}
             <h3>{% editable 'about-text-038' %}</h3>
 
             <!-- Small notice shown after the form is submitted -->
@@ -246,7 +246,7 @@
 
       showRoute(false);
 
-      const revealTargets = Array.from(document.querySelectorAll("#who-we-are .reveal, #governing-board .reveal, #governing-board .reveal-children"));
+      const revealTargets = Array.from(document.querySelectorAll("#who-we-are .reveal, #governing-board .reveal, #governing-board .reveal-children, #our-team .reveal, #our-team .reveal-children, #contact-us .reveal, #contact-us .reveal-children"));
       if (revealTargets.length) {
         if ("IntersectionObserver" in window) {
           const revealObserver = new IntersectionObserver(function (entries, observer) {

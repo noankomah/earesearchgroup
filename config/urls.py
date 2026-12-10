@@ -50,7 +50,7 @@ urlpatterns = [
     path("team/<slug:kind>/new/", views.team_edit, name="team-create"),
     path("team/<slug:kind>/<int:pk>/", views.team_edit, name="team-edit"),
 ]
-for name in ["index", "about", "programs", "publications", "events"]:
+for name in ["index", "about", "programs", "publications", "events", "partner"]:
     urlpatterns.append(path(f"{name}.php", views.page, {"name": name}))
     if name != "index":
         urlpatterns.append(path(f"{name}/", views.page, {"name": name}, name=name))

@@ -34,13 +34,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     counters.forEach(function (counter) {
       const raw = String(counter.getAttribute("data-target") || "0");
-      const target = Math.max(0, parseInt(raw.replace(/[^\d]/g, ""), 10) || 0);
+      const match = raw.match(/^\s*([^\d]*)([\d,.\s]+)([^\d]*)\s*$/);
+      const target = Math.max(0, parseInt((match ? match[2] : raw).replace(/[^\d]/g, ""), 10) || 0);
+      const prefix = match ? match[1] : "";
+      const suffix = match ? match[3] : "";
       counter.setAttribute("data-target-number", String(target));
+      counter.setAttribute("data-prefix", prefix);
+      counter.setAttribute("data-suffix", suffix);
 
       if (reduceMotion) {
-        counter.textContent = target.toLocaleString();
+        counter.textContent = prefix + target.toLocaleString() + suffix;
       } else {
-        counter.textContent = "0";
+        counter.textContent = prefix + "0" + suffix;
       }
     });
 
@@ -53,6 +58,8 @@ document.addEventListener("DOMContentLoaded", function () {
           counter.dataset.animated = "true";
 
           const target = Number(counter.getAttribute("data-target-number")) || 0;
+          const prefix = counter.getAttribute("data-prefix") || "";
+          const suffix = counter.getAttribute("data-suffix") || "";
           const duration = 1500;
           const delay = index * 120;
 
@@ -62,12 +69,12 @@ document.addEventListener("DOMContentLoaded", function () {
             const step = function (now) {
               const progress = Math.min((now - start) / duration, 1);
               const eased = 1 - Math.pow(1 - progress, 3);
-              counter.textContent = Math.round(target * eased).toLocaleString();
+              counter.textContent = prefix + Math.round(target * eased).toLocaleString() + suffix;
 
               if (progress < 1) {
                 requestAnimationFrame(step);
               } else {
-                counter.textContent = target.toLocaleString();
+                counter.textContent = prefix + target.toLocaleString() + suffix;
               }
             };
 

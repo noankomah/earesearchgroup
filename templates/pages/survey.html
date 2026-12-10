@@ -9,7 +9,7 @@
     <meta name="description" content="{% editable 'survey-meta-description' %}" />
 
     <link rel="stylesheet" href="/static/assets/vendor/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/static/assets/css/about.css?v=7">
+    <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
     <link rel="stylesheet" href="/static/assets/css/survey.css?v=4">
 
     <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
@@ -46,7 +46,7 @@
             <form id="surveyForm" class="survey-form" novalidate {% if alreadySubmitted %}hidden{% endif %}>
 
                 <!-- CSRF token and honeypot field, checked by api/survey.php. -->
-                {% csrf_token %}{% editable 'survey-text-005' %}
+                {% csrf_token %}
                 <div class="survey-honeypot" aria-hidden="true">
                     <label>{% editable 'survey-text-006' %}<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
                 </div>

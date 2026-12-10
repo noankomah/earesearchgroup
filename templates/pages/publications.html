@@ -11,12 +11,14 @@
       content="{% editable 'publications-meta-description' %}"
     />
 
-    <link rel="stylesheet" href="/static/assets/css/about.css?v=7">
-    <link rel="stylesheet" href="/static/assets/css/publications.css?v=4">
+    <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
+    <link rel="stylesheet" href="/static/assets/css/publications.css?v=9">
     <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
     {% include "includes/seo.html" %}
 </head>
   <script>
+    document.documentElement.classList.add("publication-reveal");
+
     document.addEventListener("DOMContentLoaded", function () {
       /*
         PUBLICATIONS PAGE ROUTING
@@ -47,6 +49,28 @@
 
       showPublicationRoute();
       window.addEventListener("hashchange", showPublicationRoute);
+
+      const revealTargets = Array.from(document.querySelectorAll("#scholarship-opportunities .reveal, #scholarship-opportunities .reveal-children"));
+      if (revealTargets.length) {
+        if ("IntersectionObserver" in window) {
+          const revealObserver = new IntersectionObserver(function (entries, observer) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+          revealTargets.forEach(function (target) {
+            revealObserver.observe(target);
+          });
+        } else {
+          revealTargets.forEach(function (target) {
+            target.classList.add("is-visible");
+          });
+        }
+      }
 
       const opportunitiesGrid = document.getElementById("public-opportunities-grid");
       const opportunitiesLoading = document.getElementById("opportunities-loading");
@@ -106,6 +130,26 @@
         }
       }
 
+      function opportunityBadgesMarkup(opportunity) {
+        const badges = Array.isArray(opportunity.badges)
+          ? opportunity.badges
+          : [];
+
+        if (!badges.length) {
+          return "";
+        }
+
+        return `
+          <div class="opportunity-badges">
+            ${badges.map(function (badge) {
+              const kind = String(badge.kind || "").replace(/[^a-z-]/gi, "");
+
+              return `<span class="opportunity-badge opportunity-badge--${kind}">${escapeHtml(badge.label)}</span>`;
+            }).join("")}
+          </div>
+        `;
+      }
+
       function createOpportunityCard(opportunity) {
         const article = document.createElement("article");
         article.className = "opportunity-card";
@@ -125,11 +169,7 @@
               ${escapeHtml(opportunity.category)}
             </p>
 
-            ${
-              Number(opportunity.is_featured) === 1
-                ? '<span class="opportunity-featured-badge">Featured</span>'
-                : ""
-            }
+            ${opportunityBadgesMarkup(opportunity)}
           </div>
 
           <h3>${escapeHtml(opportunity.title)}</h3>
@@ -793,7 +833,7 @@
         hidden
       >
         <div class="container">
-          <div class="section-heading wide">
+          <div class="section-heading wide reveal reveal-left">
             <p class="eyebrow">{% editable 'publications-text-029' %}</p>
 
             <p>
@@ -849,7 +889,7 @@
             <div class="opportunity-viewport">
               <div
                 id="public-opportunities-grid"
-                class="opportunity-grid"
+                class="opportunity-grid reveal-children"
                 aria-live="polite"
               ></div>
             </div>

@@ -5,7 +5,8 @@
         <div class="logo-text">
             <div class="footer-brand">
                 <div class="footer-logo-wrap">
-                    <img src="{% editable 'footer-image-001' %}" alt="EA Research Group Logo" class="footer-logo" />
+                    {% editable 'footer-image-001' as footer_logo %}
+                    <img src="{{ footer_logo|logo_url }}" alt="EA Research Group Logo" class="footer-logo" />
                 </div>
                 <dl class="registration-details">
                     <dt>Name:</dt>

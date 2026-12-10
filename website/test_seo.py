@@ -84,14 +84,14 @@ class IndexedUrlTests(TestCase):
 
     def test_public_aliases_point_to_the_old_canonical_page_address(self):
         story = models.FounderStory.objects.create(founder_name="Founder", is_published=True)
-        for path, canonical in [("/index.php", "/"), ("/publications/", "/publications.php"), ("/events/", "/events.php"), ("/programs/", "/programs.php"), ("/founder-story/", FOUNDER_PATH), ("/founder-story.php", FOUNDER_PATH)]:
+        for path, canonical in [("/index.php", "/"), ("/publications/", "/publications.php"), ("/events/", "/events.php"), ("/programs/", "/programs.php"), ("/partner/", "/partner.php"), ("/founder-story/", FOUNDER_PATH), ("/founder-story.php", FOUNDER_PATH)]:
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(PageDetails(response.content.decode()).canonicals, ["http://testserver" + canonical])
 
     def test_sitemap_retains_meaningful_original_addresses_and_omits_empty_pages(self):
         locations = self.locations()
-        expected = ["/", *ABOUT_PATHS.values(), "/programs.php"]
+        expected = ["/", *ABOUT_PATHS.values(), "/programs.php", "/partner.php"]
         expected += [item.get_absolute_url() for item in models.Program.objects.filter(
             is_published=True, research_projects__is_published=True).distinct()]
         expected += [item.get_absolute_url() for item in models.ResearchProject.objects.filter(is_published=True).select_related("program")]
@@ -104,6 +104,7 @@ class IndexedUrlTests(TestCase):
         self.assertNotContains(self.client.get("/programs.php"), 'content="noindex, follow"')
         for path in ["/events.php", "/publications.php"]:
             self.assertContains(self.client.get(path), '<meta name="robots" content="noindex, follow">', html=True)
+        self.assertNotContains(self.client.get("/partner.php"), '<meta name="robots" content="noindex, follow">', html=True)
 
     def test_research_urls_are_canonical_and_only_published_hierarchies_are_indexed(self):
         project = models.ResearchProject.objects.select_related("program").get(slug="medicinal-plant-repository")
@@ -146,7 +147,7 @@ class IndexedUrlTests(TestCase):
 
     def test_public_navigation_uses_old_about_addresses(self):
         response = self.client.get("/")
-        for path in [*ABOUT_PATHS.values(), FOUNDER_PATH]:
+        for path in [*ABOUT_PATHS.values(), FOUNDER_PATH, "/partner.php"]:
             self.assertContains(response, f'href="{path}"')
         self.assertNotContains(response, 'href="/about.php#')
         self.assertNotContains(response, 'href="/founder-story.php"')

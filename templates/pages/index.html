@@ -9,7 +9,7 @@
 
   <meta name="description" content="{% editable 'index-meta-description' %}" />
 
-  <link rel="stylesheet" href="/static/assets/css/index.css?v=9">
+  <link rel="stylesheet" href="/static/assets/css/index.css?v=14">
 
   <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
   {% include "includes/seo.html" %}
@@ -104,37 +104,69 @@
           <h2>{% editable 'index-text-021' %}</h2>
         </div>
 
-        <div class="card-grid four">
-          <article class="info-card reveal">
-            <span class="icon">{% editable 'index-text-022' %}</span>
-            <h3>{% editable 'index-text-023' %}</h3>
-            <p>
-              {% editable 'index-text-024' %}
-            </p>
+        <div class="what-we-do-rows">
+          <article class="what-we-do-row reveal">
+            <img
+              class="what-we-do-media"
+              src="{% editable 'index-work-mentorship-image' %}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="what-we-do-overlay" aria-hidden="true"></div>
+            <div class="what-we-do-content">
+              <span class="what-we-do-icon">{% editable 'index-text-022' %}</span>
+              <h3>{% editable 'index-text-023' %}</h3>
+              <p>{% editable 'index-text-024' %}</p>
+            </div>
           </article>
 
-          <article class="info-card reveal">
-            <span class="icon">{% editable 'index-text-025' %}</span>
-            <h3>{% editable 'index-text-026' %}</h3>
-            <p>
-              {% editable 'index-text-027' %}
-            </p>
+          <article class="what-we-do-row reveal">
+            <img
+              class="what-we-do-media"
+              src="{% editable 'index-work-research-image' %}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="what-we-do-overlay" aria-hidden="true"></div>
+            <div class="what-we-do-content">
+              <span class="what-we-do-icon">{% editable 'index-text-025' %}</span>
+              <h3>{% editable 'index-text-026' %}</h3>
+              <p>{% editable 'index-text-027' %}</p>
+            </div>
           </article>
 
-          <article class="info-card reveal">
-            <span class="icon">{% editable 'index-text-028' %}</span>
-            <h3>{% editable 'index-text-029' %}</h3>
-            <p>
-              {% editable 'index-text-030' %}
-            </p>
+          <article class="what-we-do-row reveal">
+            <img
+              class="what-we-do-media"
+              src="{% editable 'index-work-community-image' %}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="what-we-do-overlay" aria-hidden="true"></div>
+            <div class="what-we-do-content">
+              <span class="what-we-do-icon">{% editable 'index-text-028' %}</span>
+              <h3>{% editable 'index-text-029' %}</h3>
+              <p>{% editable 'index-text-030' %}</p>
+            </div>
           </article>
 
-          <article class="info-card reveal">
-            <span class="icon">{% editable 'index-text-031' %}</span>
-            <h3>{% editable 'index-text-032' %}</h3>
-            <p>
-              {% editable 'index-text-033' %}
-            </p>
+          <article class="what-we-do-row reveal">
+            <img
+              class="what-we-do-media"
+              src="{% editable 'index-work-consultancy-image' %}"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            >
+            <div class="what-we-do-overlay" aria-hidden="true"></div>
+            <div class="what-we-do-content">
+              <span class="what-we-do-icon">{% editable 'index-text-031' %}</span>
+              <h3>{% editable 'index-text-032' %}</h3>
+              <p>{% editable 'index-text-033' %}</p>
+            </div>
           </article>
         </div>
       </div>
@@ -149,7 +181,7 @@
         <div class="stats-grid" style="--stat-count: {{ impact_items|length }}">
           {% for item in impact_items %}
           <article class="stat-card reveal">
-            <span class="stat-number" data-target="{{ item.target }}">{{ item.value }}</span>
+            <span class="stat-number" data-target="{{ item.value }}">{{ item.value }}</span>
             <span class="stat-label">{{ item.label }}</span>
           </article>
           {% endfor %}
@@ -237,6 +269,6 @@
   <!-- FOOTER -->
   {% include "includes/footer.html" %}
 
-  <script src="/static/assets/js/index.js?v=6"></script>
+  <script src="/static/assets/js/index.js?v=7"></script>
 </body>
 </html>

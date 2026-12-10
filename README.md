@@ -20,7 +20,19 @@ export DJANGO_DEBUG=1
 
 Open `http://127.0.0.1:8000/`. Administration is at `/admin/`; the team login is at `/team/login/`. No accounts or passwords are shipped. A fresh checkout does not include a virtual environment, local database or administrator account. Follow the commands above to prepare them. The seed command adds the original website content without replacing later admin edits.
 
-For an isolated preview, set `DJANGO_SQLITE_PATH` to a separate SQLite file while `DJANGO_DEBUG=1`, and leave `POSTGRES_DB` unset. Use the same environment for `migrate`, `seed_site`, `createsuperuser` and `runserver`; accounts belong to that selected database. The path override is ignored in production mode. For example, use `DJANGO_SQLITE_PATH=/tmp/earg-dec2-preview.sqlite3` and `runserver 127.0.0.1:8003` for the current feature preview.
+For an isolated preview, set `DJANGO_SQLITE_PATH` to a separate SQLite file while `DJANGO_DEBUG=1`, and leave `POSTGRES_DB` unset. Use the same environment for `migrate`, `seed_site`, `createsuperuser` and `runserver`; accounts belong to that selected database. The path override is ignored in production mode. For example, use `DJANGO_SQLITE_PATH=/tmp/earg-preview.sqlite3` and `runserver 127.0.0.1:8003`.
+
+## Database updates after pulling changes
+
+Some releases include new migrations or seeded content. After pulling such a release, run **both** commands against the database you intend to update:
+
+```bash
+export DJANGO_DEBUG=1
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py seed_site
+```
+
+`migrate` applies database schema changes. `seed_site` adds missing initial content without overwriting administrator edits. For production, use the saved production environment and the later-updates commands in [deploy/OVH_DEPLOY.md](deploy/OVH_DEPLOY.md). The partner page update adds the opportunity `Latest` flag, partner navigation and seeded `partner` ContentBlocks. Its migration branch is joined to the existing programs/donations migrations; run `migrate` without limiting it to a numbered migration so both branches and the merge migration are applied.
 
 The `.env.example` file documents configuration. Django does **not** automatically read `.env`; export values in your shell or use the supplied systemd `EnvironmentFile` on OVH. `DJANGO_DEBUG=0` is the default and requires a secret key. Keep local debug mode off on the server.
 

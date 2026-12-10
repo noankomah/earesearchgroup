@@ -10,6 +10,8 @@ These commands are for you to run on your OVH VPS. They do not run automatically
 - Ensure OVH networking and the host firewall permit SSH, HTTP (80), and HTTPS (443). Keep your existing SSH session open while adjusting a firewall. Do not expose PostgreSQL or Gunicorn publicly.
 - Git access is required for the account running `git clone` below. A private repository needs an appropriately authorized SSH deploy key or Git credential helper. Do not embed a token in the URL. If using a deploy key, use the SSH clone URL instead of HTTPS. Do not copy private keys into the repository.
 
+The existing EA installation uses `/srv/earg`, service `earg`, `/etc/earg.env`, PostgreSQL database `earg`, service user `earg` with group `www-data`, and Gunicorn at `127.0.0.1:8002`. Its ACME webroot is `/var/www/acme`. Preserve these installed settings when updating; repository examples use generic values.
+
 The first-deployment commands below assume a **new VPS** without an existing EARG installation. If `/srv/earg`, `/etc/earg.env`, an `earg` database/role, or an EARG Nginx/service configuration already exists, inspect that installation and use the update procedure instead. Do not overwrite it or reset passwords blindly.
 
 ## 1. Install packages and clone the code
@@ -113,10 +115,10 @@ runuser -u earg -g www-data -- /srv/earg/.venv/bin/python manage.py migrate
 
 Git contains source code, not your local database, messages, survey submissions, admin accounts or uploads. If you want existing Django edits and accounts on the server, transfer them privately **before** seeding or creating new accounts.
 
-For a current Django database, export from the working folder that actually contains your data (the original development preview used `/home/nana-ankomah/earg-site/django`). Run this on your own machine, not on the VPS:
+For a current Django database, export from the working folder that actually contains your data (the current Django checkout is `/home/nana-ankomah/earg-django`). Run this on your own machine, not on the VPS:
 
 ```bash
-cd /home/nana-ankomah/earg-site/django
+cd /home/nana-ankomah/earg-django
 umask 077
 DJANGO_DEBUG=1 .venv/bin/python manage.py dumpdata \
   --natural-foreign --natural-primary \
@@ -272,7 +274,7 @@ git status --short
 git diff --quiet
 git diff --cached --quiet
 git fetch origin
-git log --oneline HEAD..origin/main
+git --no-pager log --oneline HEAD..origin/main
 ```
 
 If there are unexpected local edits or the history has diverged, stop and resolve that situation first. Then stop writes briefly and make a backup:
@@ -308,6 +310,28 @@ runuser -u earg -g www-data -- /srv/earg/.venv/bin/python manage.py check --depl
 systemctl start earg
 systemctl status earg --no-pager
 ```
+
+### Database changes in this release
+
+The partner page and opportunity badges use database-backed records. Always run `migrate` before `seed_site`; do not run one without the other.
+
+- `0004_opportunity_is_latest` adds the `Latest` flag to opportunities.
+- `0005_partner_navigation` adds **Partner With Us** to the header and footer.
+- A merge migration joins this branch to `0011_footer_legal_details`, preserving the programs, donations, student access and slideshow migrations already applied on the live site. Run unrestricted `migrate`; do not target only `0004` or `0005`, delete existing migrations or use `--fake`.
+- `seed_site` creates 22 `partner` page ContentBlocks and four editable homepage feature images. It only adds missing blocks and preserves later admin edits.
+
+Confirm the update on the server:
+
+```bash
+cd /srv/earg
+set -a
+. /etc/earg.env
+set +a
+runuser -u earg -g www-data -- /srv/earg/.venv/bin/python manage.py showmigrations website
+runuser -u earg -g www-data -- /srv/earg/.venv/bin/python manage.py shell -c "from website.models import ContentBlock, NavigationLink; print('partner blocks:', ContentBlock.objects.filter(page='partner').count()); print('partner links:', list(NavigationLink.objects.filter(label='Partner With Us').values_list('location', flat=True)))"
+```
+
+All website migrations should be marked `[X]`, `partner blocks` should be `22`, and `partner links` should include `header` and `footer`. Then open `/partner.php` and confirm the page and navigation links. Its Donate control follows the existing payment activation settings: it stays disabled while donations are inactive and opens the configured donation flow after activation.
 
 Recheck the website and live submissions. `seed_site` preserves later content edits. Review any changes to `deploy/` separately instead of overwriting your customized domain/configuration; reload Nginx or systemd only when their actual installed configuration changes.
 

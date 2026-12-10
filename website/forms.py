@@ -20,7 +20,7 @@ class PublicationForm(HomepagePositionForm):
 class OpportunityForm(HomepagePositionForm):
     class Meta:
         model = Opportunity
-        fields = ["title", "slug", "category", "summary", "full_description", "deadline", "status", "country", "host_organization", "application_link", "show_on_homepage", "homepage_position", "homepage_image", "homepage_image_path"]
+        fields = ["title", "slug", "category", "summary", "full_description", "deadline", "status", "country", "host_organization", "application_link", "is_latest", "show_on_homepage", "homepage_position", "homepage_image", "homepage_image_path"]
         widgets = {"deadline": forms.DateInput(attrs={"type": "date"}), "full_description": RichTextWidget()}
 
 class TeamMemberForm(forms.ModelForm):

@@ -26,7 +26,7 @@ class FooterTests(TestCase):
                 response = self.client.get(path)
                 self.assertContains(response, '<dt>Name:</dt><dd>Updated registered name</dd>', html=True)
                 self.assertContains(response, '<dt>Reg. No.:</dt><dd>UPDATED-123</dd>', html=True)
-                self.assertContains(response, "/static/footer.css?v=2")
+                self.assertContains(response, "/static/footer.css?v=3")
                 html = response.content.decode()
                 brand_row = html.split('<div class="footer-brand">', 1)[1].split('<div class="footer-copy">', 1)[0]
                 self.assertIn('class="footer-logo"', brand_row)

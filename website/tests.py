@@ -2,6 +2,7 @@ import io
 import json
 import tempfile
 import time
+from datetime import timedelta
 from pathlib import Path
 from unittest.mock import patch
 from django.contrib.auth.models import User, Group, Permission
@@ -11,6 +12,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, Client, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from . import models
 from .content import rich_text
 from .forms import PublicationForm
@@ -34,7 +36,7 @@ class SiteTests(TestCase):
         return data
 
     def test_pages_and_clean_routes_render(self):
-        for url in ["/", "/index.php", "/about.php", "/about/", "/programs.php", "/programs/", "/publications.php", "/publications/", "/events.php", "/survey.php", "/survey/", "/team/login/"]:
+        for url in ["/", "/index.php", "/about.php", "/about/", "/programs.php", "/programs/", "/publications.php", "/publications/", "/events.php", "/partner.php", "/partner/", "/survey.php", "/survey/", "/team/login/"]:
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
@@ -43,7 +45,7 @@ class SiteTests(TestCase):
                 self.assertNotContains(response, 'src="assets/')
 
     def test_content_changes_appear_and_escape_html(self):
-        block = models.ContentBlock.objects.filter(page="index", kind="text").first()
+        block = models.ContentBlock.objects.get(key="index-text-001")
         block.value = '<script>alert("test")</script>'
         block.save()
         response = self.client.get("/")
@@ -89,9 +91,11 @@ class SiteTests(TestCase):
         self.assertContains(response, 'id="publication-gallery-root"', count=1)
         self.assertEqual(self.client.get("/publications/published/").status_code, 200)
         self.assertEqual(self.client.get("/api/publications.php?type=Invalid").status_code, 422)
-        opportunity = models.Opportunity.objects.create(title="Scholarship", slug="scholarship", category="Scholarship", is_published=True)
+        opportunity = models.Opportunity.objects.create(title="Scholarship", slug="scholarship", category="Scholarship", is_published=True, is_latest=True)
         self.assertContains(self.client.get("/opportunity.php?slug=scholarship"), "Scholarship")
-        self.assertEqual(self.client.get("/api/opportunities.php").json()["count"], 1)
+        opportunities = self.client.get("/api/opportunities.php").json()
+        self.assertEqual(opportunities["count"], 1)
+        self.assertEqual(opportunities["opportunities"][0]["badges"], [{"label": "Latest", "kind": "latest"}])
 
     def test_founder_story_and_events(self):
         self.assertEqual(self.client.get("/founder-story.php").status_code, 404)
@@ -100,6 +104,52 @@ class SiteTests(TestCase):
         self.assertContains(self.client.get("/founder-story.php"), "Story text")
         event = models.Event.objects.create(title="A future event", slug="future-event", is_published=True)
         self.assertContains(self.client.get("/events.php"), event.title)
+
+    def test_opportunity_badges_reflect_deadlines_and_remain_private_for_drafts(self):
+        today = timezone.localdate()
+        latest = models.Opportunity.objects.create(
+            title="Latest award", slug="latest-award", category="Scholarship",
+            is_published=True, is_latest=True, is_featured=True,
+            deadline=today + timedelta(days=3))
+        expired = models.Opportunity.objects.create(
+            title="Expired award", slug="expired-award", category="Scholarship",
+            is_published=True, deadline=today - timedelta(days=1))
+        models.Opportunity.objects.filter(pk=expired.pk).update(
+            created_at=timezone.now() - timedelta(days=30))
+        models.Opportunity.objects.create(
+            title="Private latest award", slug="private-latest-award", category="Scholarship",
+            is_latest=True)
+
+        items = {item["slug"]: item for item in self.client.get("/api/opportunities.php").json()["opportunities"]}
+        self.assertEqual(set(items), {latest.slug, expired.slug})
+        self.assertTrue(items[latest.slug]["is_latest"])
+        self.assertEqual([badge["kind"] for badge in items[latest.slug]["badges"]],
+                         ["latest", "closing", "featured"])
+        self.assertEqual(items[expired.slug]["badges"], [{"label": "Closed", "kind": "closed"}])
+        page = self.client.get(f"/opportunity.php?slug={latest.slug}")
+        self.assertContains(page, 'class="opportunity-badge opportunity-badge--latest"')
+        self.assertEqual(self.client.get("/opportunity.php?slug=private-latest-award").status_code, 404)
+
+    def test_team_opportunity_edit_saves_latest_and_homepage_position_together(self):
+        from .homepage_positions import placement_position
+
+        user = self.user(roles=("Team authors", "Content publishers"))
+        item = models.Opportunity.objects.create(
+            owner=user, title="Featured scholarship", slug="featured-scholarship",
+            category="Scholarship", is_published=True)
+        self.client.force_login(user)
+        response = self.client.post(f"/team/opportunities/{item.pk}/", {
+            "title": item.title, "slug": item.slug, "category": item.category,
+            "status": "Open", "is_latest": "on", "is_published": "on",
+            "show_on_homepage": "on", "homepage_position": "1",
+            "homepage_image_path": "assets/images/requested-flyer.png",
+        })
+        self.assertRedirects(response, "/team/")
+        item.refresh_from_db()
+        self.assertTrue(item.is_latest)
+        self.assertTrue(item.show_on_homepage)
+        self.assertEqual(placement_position(item), 1)
+        self.assertEqual(self.client.get("/api/hero/").json()[0]["title"], item.title)
 
     def test_seed_is_repeatable_and_preserves_admin_edits_and_deletions(self):
         block = models.ContentBlock.objects.get(key="contact-email")

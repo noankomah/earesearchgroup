@@ -1,38 +1,28 @@
-# Logo and homepage counter update note
+# Branding and homepage counter update note
 
-The logo changes are in commit `8365970` on branch `A.KAHAR`. After merging to `main`, follow the normal deployment steps in `OVH_DEPLOY.md`. Make sure `git pull --ff-only origin main` and `collectstatic --noinput` both run, then restart the site.
+After merging the reviewed update to `main`, follow the later-updates steps in [OVH_DEPLOY.md](OVH_DEPLOY.md). Run `git pull --ff-only origin main`, `migrate`, `seed_site` and `collectstatic --noinput` with the existing production environment, then restart the site.
 
-The favicon files will start working after deployment. The header and footer logos are stored in the database, so they need a quick admin update on production:
+## Existing branding
 
-1. Open `/admin/` and go to **Content blocks**.
-2. Find `header-image-002` and set it to:
+The approved defaults remain the round header logo (`assets/images/ea-logo-round.png`), the original black-and-white footer logo (`assets/images/earg-logo.png`) and the existing white-on-green favicon. The footer retains the registered organisation name and registration number. Seeding adds missing blocks without overwriting saved production branding.
 
-   `assets/images/ea-logo-round.png`
+The collaborator's alternate transparent assets are included for optional review:
 
-3. Find `footer-image-001` and set it to:
+- `assets/images/earg-logo-transparent-enhanced.png`
+- `assets/images/earg-logo-transparent-footer.png`
 
-   `assets/images/ea-logo-round-footer.png`
-
-4. Save both entries, then hard-refresh the site.
-
-Do not use `ea-logo-round.png` in the footer. It has a white background/corners. The footer copy is `ea-logo-round-footer.png`, which is recoloured to match the green footer.
-
-The local SQLite database is not included in Git, so these admin edits must be made on the production database.
+No production admin edit is required for this update. If an administrator later chooses an alternate logo, change only the appropriate Content block: `header-image-002` or `footer-image-001`. Preserve the current dimensions and registration details. The local SQLite database is not included in Git, so a local admin change does not change production.
 
 ## Homepage counters
 
-The homepage counters are also stored as Content blocks. After deploying the counter changes, run `manage.py seed_site` once so the new entries are created.
+The homepage counters are stored as Content blocks. Run `manage.py seed_site` as part of the normal update so any missing entries are created.
 
-Then open `/admin/website/contentblock/` and:
+In `/admin/website/contentblock/`, filter **Page** to `index`, search for `counter`, and edit the **Value**:
 
-1. Filter **Page** to `index`.
-2. Search for `counter`.
-3. Open each entry and change only the **Value** field:
-   - `Partners counter value` (`index-counter-partners`)
-   - `Grants won counter value` (`index-counter-grants-won`)
-   - `Fellows counter value` (`index-counter-fellows`)
-   - `Mentorships counter value` (`index-counter-mentorships`)
-   - `Trainings counter value` (`index-counter-trainings`)
-4. Save each entry, then hard-refresh the homepage.
+- `Partners counter value` (`index-counter-partners`)
+- `Grants won counter value` (`index-counter-grants-won`)
+- `Fellows counter value` (`index-counter-fellows`)
+- `Mentorships counter value` (`index-counter-mentorships`)
+- `Trainings counter value` (`index-counter-trainings`)
 
-Use whole numbers only, for example `1200`. The page will show it as `1,200` and animate from `0` when the section scrolls into view.
+Use a positive whole number, for example `1200`, optionally with commas or a trailing `+`. The counter animates when it scrolls into view. Zero, blank and invalid values are omitted; when all counters are empty or zero, the entire impact section is hidden.
