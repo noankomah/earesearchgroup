@@ -35,7 +35,7 @@ def impact_stats(context):
         except ValueError:
             continue
         if target > 0:
-            items.append({"label": label, "value": value, "target": target})
+            items.append({"label": label, "value": f"{target:,}+", "target": target})
     return items
 
 
