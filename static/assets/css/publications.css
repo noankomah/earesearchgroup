@@ -189,49 +189,53 @@ main[aria-label="Publications"] .value-card p {
 
 
 /* =====================================================
-   OPPORTUNITY CAROUSEL
+   OPPORTUNITY LIST
 ===================================================== */
 
 .opportunity-carousel {
   position: relative;
-
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 46px;
-  align-items: center;
-  gap: 16px;
 }
 
 .opportunity-viewport {
   min-width: 0;
-  overflow: hidden;
 }
 
 .opportunity-grid {
-  display: flex;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 
-  overflow-x: auto;
-  overflow-y: hidden;
+  max-height: 560px;
+  overflow-y: auto;
+  overflow-x: hidden;
 
-  padding: 4px 2px 20px;
+  padding: 4px 8px 12px 2px;
 
   scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  scroll-snap-type: y proximity;
+  scrollbar-color: rgba(31, 78, 61, 0.4) transparent;
+  scrollbar-width: thin;
 
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior-inline: contain;
+  overscroll-behavior-y: contain;
 }
 
 .opportunity-grid::-webkit-scrollbar {
-  display: none;
+  width: 8px;
+}
+
+.opportunity-grid::-webkit-scrollbar-thumb {
+  background: rgba(31, 78, 61, 0.35);
+  border-radius: 999px;
+}
+
+.opportunity-grid::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .opportunity-card {
-  flex: 0 0 calc((100% - 40px) / 3);
   min-width: 0;
-  min-height: 330px;
-  padding: 25px;
+  padding: 18px;
 
   display: flex;
   flex-direction: column;
@@ -240,7 +244,7 @@ main[aria-label="Publications"] .value-card p {
 
   background: var(--white);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 14px;
   box-shadow: var(--soft-shadow);
 }
 
@@ -338,36 +342,36 @@ main[aria-label="Publications"] .value-card p {
 }
 
 .opportunity-card h3 {
-  margin: 18px 0 11px;
+  margin: 12px 0 8px;
 
   color: var(--green-900);
 
-  font-size: 1.15rem;
+  font-size: 1.02rem;
   line-height: 1.35;
 }
 
 .opportunity-summary {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
 
   color: var(--muted-text);
 
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: 0.82rem;
+  line-height: 1.5;
 
   display: -webkit-box;
   overflow: hidden;
 
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .opportunity-meta {
   margin-top: auto;
-  padding-top: 15px;
+  padding-top: 11px;
 
   display: grid;
-  gap: 7px;
+  gap: 5px;
 
   border-top: 1px solid var(--border);
 }
@@ -377,8 +381,8 @@ main[aria-label="Publications"] .value-card p {
 
   color: var(--muted-text);
 
-  font-size: 0.78rem;
-  line-height: 1.45;
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
 .opportunity-meta strong {
@@ -404,49 +408,9 @@ main[aria-label="Publications"] .value-card p {
   color: var(--gold);
 }
 
-
-/* =====================================================
-   CAROUSEL BUTTONS
-===================================================== */
-
-.opportunity-carousel-button {
-  width: 46px;
-  height: 46px;
-  padding: 0;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  color: var(--green-900);
-  background: var(--white);
-
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  box-shadow: var(--soft-shadow);
-
-  font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1;
-
-  cursor: pointer;
-
-  transition:
-    transform 0.2s ease,
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.opportunity-carousel-button:hover {
-  color: var(--white);
-  background: var(--green-700);
-  transform: translateY(-2px);
-}
-
-.opportunity-carousel-button:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-  transform: none;
+.opportunity-card .read-more-link {
+  margin-top: 12px;
+  font-size: 0.82rem;
 }
 
 
@@ -1026,20 +990,13 @@ main[aria-label="Publications"] .value-card p {
     gap: 16px;
   }
 
-  .opportunity-carousel {
-    grid-template-columns: 42px minmax(0, 1fr) 42px;
-    gap: 11px;
-  }
-
-  .opportunity-carousel-button {
-    width: 42px;
-    height: 42px;
+  .opportunity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 540px;
   }
 
   .opportunity-card {
-    flex-basis: calc((100% - 18px) / 2);
-    min-height: 320px;
-    padding: 22px;
+    padding: 16px;
   }
 }
 
@@ -1098,41 +1055,15 @@ main[aria-label="Publications"] .value-card p {
     scroll-snap-align: start;
   }
 
-  .opportunity-carousel {
-    display: block;
-  }
-
-  .opportunity-viewport {
-    overflow: visible;
-  }
-
   .opportunity-grid {
-    gap: 14px;
-    padding-right: 34px;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    max-height: 520px;
+    padding-right: 6px;
   }
 
   .opportunity-card {
-    flex: 0 0 88%;
-    min-height: 315px;
-    padding: 21px;
-  }
-
-  .opportunity-carousel-button {
-    position: absolute;
-    z-index: 3;
-    top: -62px;
-
-    width: 40px;
-    height: 40px;
-  }
-
-  .opportunity-carousel-button.previous {
-    right: 48px;
-    left: auto;
-  }
-
-  .opportunity-carousel-button.next {
-    right: 0;
+    padding: 16px;
   }
 
   .opportunity-detail-page {
@@ -1165,9 +1096,7 @@ main[aria-label="Publications"] .value-card p {
   }
 
   .opportunity-card {
-    flex-basis: 91%;
-    min-height: 305px;
-    padding: 18px;
+    padding: 15px;
   }
 
   .opportunity-detail-card {

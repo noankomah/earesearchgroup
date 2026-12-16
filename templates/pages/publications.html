@@ -12,7 +12,7 @@
     />
 
     <link rel="stylesheet" href="/static/assets/css/about.css?v=12">
-    <link rel="stylesheet" href="/static/assets/css/publications.css?v=9">
+    <link rel="stylesheet" href="/static/assets/css/publications.css?v=10">
     <script defer src="/static/assets/vendor/alpinejs/alpine.min.js"></script>
     {% include "includes/seo.html" %}
 </head>
@@ -128,8 +128,6 @@
       const opportunitiesError = document.getElementById("opportunities-error");
       const opportunitiesEmpty = document.getElementById("opportunities-empty");
       const opportunitiesCarousel = document.getElementById("opportunities-carousel");
-      const opportunitiesPrevious = document.getElementById("opportunities-previous");
-      const opportunitiesNext = document.getElementById("opportunities-next");
 
       let opportunitiesLoaded = false;
 
@@ -314,33 +312,6 @@
         if (route === "scholarship-opportunities") {
           loadOpportunities();
         }
-      }
-
-      function scrollOpportunityCarousel(direction) {
-        if (!opportunitiesGrid) return;
-
-        const card = opportunitiesGrid.querySelector(".opportunity-card");
-
-        const scrollDistance = card
-          ? card.getBoundingClientRect().width + 20
-          : opportunitiesGrid.clientWidth * 0.8;
-
-        opportunitiesGrid.scrollBy({
-          left: direction * scrollDistance,
-          behavior: "smooth"
-        });
-      }
-
-      if (opportunitiesPrevious) {
-        opportunitiesPrevious.addEventListener("click", function () {
-          scrollOpportunityCarousel(-1);
-        });
-      }
-
-      if (opportunitiesNext) {
-        opportunitiesNext.addEventListener("click", function () {
-          scrollOpportunityCarousel(1);
-        });
       }
 
       loadOpportunitiesForCurrentRoute();
@@ -928,31 +899,14 @@
             class="opportunity-carousel"
             hidden
           >
-            <button
-              type="button"
-              class="opportunity-carousel-button previous"
-              id="opportunities-previous"
-              aria-label="View previous opportunities"
-            >
-              {% editable 'publications-text-036' %}
-            </button>
-
             <div class="opportunity-viewport">
               <div
                 id="public-opportunities-grid"
                 class="opportunity-grid reveal-children"
                 aria-live="polite"
+                tabindex="0"
               ></div>
             </div>
-
-            <button
-              type="button"
-              class="opportunity-carousel-button next"
-              id="opportunities-next"
-              aria-label="View more opportunities"
-            >
-              {% editable 'publications-text-037' %}
-            </button>
           </div>
         </div>
       </section>
