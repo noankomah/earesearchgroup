@@ -6,7 +6,8 @@ from .homepage_positions import HomepagePositionForm
 from .homepage import homepage_image_for
 from .plant_images import prepare_plant_image
 
-PLANT_TEXT_FIELDS = ["slug", "common_name", "botanical_name", "local_names", "family", "description", "documented_uses", "habitat", "safety_notes", "references", "order"]
+PLANT_TEXT_FIELDS = ["slug", "common_name", "botanical_name", "local_names", "family", "habitat", "description", "documented_uses", "cultivation", "preparation", "safety_notes", "references", "order"]
+MAX_PLANT_IMAGES = 3
 IMAGE_META_FIELDS = ["caption", "alt_text", "credit", "order"]
 
 
@@ -86,8 +87,8 @@ class PlantForm(forms.ModelForm):
         model = Plant
         # Local names have their own language/name row editor. URLs and access
         # controls belong to the application rather than the plant entry form.
-        fields = ["project", *[name for name in PLANT_TEXT_FIELDS if name not in {"slug", "local_names"}]]
-        widgets = {"project": forms.HiddenInput(), "description": RichTextWidget(), "documented_uses": RichTextWidget(), "safety_notes": RichTextWidget()}
+        fields = ["project", *[name for name in PLANT_TEXT_FIELDS if name not in {"slug", "local_names", "safety_notes"}]]
+        widgets = {"project": forms.HiddenInput(), "description": RichTextWidget(), "documented_uses": RichTextWidget(), "cultivation": RichTextWidget(), "preparation": RichTextWidget()}
 
     def __init__(self, *args, projects=None, **kwargs):
         super().__init__(*args, **kwargs)

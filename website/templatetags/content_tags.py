@@ -1,7 +1,12 @@
+import re
+from html import unescape
+
 from django import template
 from django.templatetags.static import static
+from django.utils.html import strip_tags
 from website.content import public_url, rich_text, image_url
 from website.program_flyers import program_image_for
+from website.plant_languages import OTHER_LANGUAGE, parse_local_names
 register = template.Library()
 
 @register.simple_tag(takes_context=True)
@@ -45,3 +50,26 @@ def logo_url(value):
     if value == static("assets/images/earg-logo-transparent.png"):
         return f"{value}?v=2"
     return value
+
+
+@register.filter
+def local_name_labels(value):
+    """Display language/name rows without losing custom labels or legacy names."""
+    return [
+        {
+            "language": (row["custom_language"] or "Local name")
+            if row["language"] == OTHER_LANGUAGE else row["language"],
+            "name": row["name"],
+        }
+        for row in parse_local_names(value)
+    ]
+
+
+@register.filter
+def plain_text(value):
+    """Readable summary text; ordinary strings remain escaped by the template."""
+    separated = re.sub(
+        r"</(?:address|article|aside|blockquote|div|dl|dt|dd|fieldset|figcaption|figure|footer|form|h[1-6]|header|li|main|nav|ol|p|pre|section|table|tbody|td|th|thead|tr|ul)\s*>|<br\b[^>]*>",
+        " ", str(value or ""), flags=re.IGNORECASE,
+    )
+    return " ".join(unescape(strip_tags(separated)).split())

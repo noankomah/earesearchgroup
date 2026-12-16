@@ -8,7 +8,7 @@ from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.forms import inlineformset_factory
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -18,7 +18,7 @@ from .access import assigned_to, can_publish
 from .workspace_access import program_action_allowed, restricted_program_access
 from .homepage_positions import HomepagePositionError, lock_slideshow_state
 from .content import public_url
-from .program_forms import ProgramForm, ResearchProjectForm, PlantForm, PlantImageForm, PLANT_TEXT_FIELDS, IMAGE_META_FIELDS
+from .program_forms import ProgramForm, ResearchProjectForm, PlantForm, PlantImageForm, PLANT_TEXT_FIELDS, IMAGE_META_FIELDS, MAX_PLANT_IMAGES
 from .program_models import Program, ResearchProject, Plant, PlantImage, PlantRevision
 from .plant_languages import LocalNameFormSet, parse_local_names, serialize_local_names
 from .plant_images import prepare_plant_image
@@ -105,12 +105,28 @@ def program_detail(request, slug):
     return render(request, "programs/detail.html", {"program": program, "projects": program.research_projects.filter(is_published=True), "preview": False})
 
 
-def project_context(project, request, plants=None):
+def project_context(project, request, plants=None, preview=False):
     plants = public_plants().filter(project=project) if plants is None else plants
     query = " ".join(request.GET.get("q", "").split())[:150]
     if query:
         plants = plants.filter(Q(common_name__icontains=query) | Q(botanical_name__icontains=query) | Q(local_names__icontains=query) | Q(family__icontains=query))
-    return {"project": project, "program": project.program, "query": query, "plants": Paginator(plants, 24).get_page(request.GET.get("page")), "preview": False}
+    # One gallery query for the visible page; pending photos never enter a
+    # public popup. Private saved-record views use the same staged record as
+    # the editor, including pending photo removals and replacements.
+    photos = PlantImage.objects.all() if preview else PlantImage.objects.filter(revision__isnull=True)
+    plants = plants.prefetch_related(Prefetch("images", queryset=photos, to_attr="repository_images"))
+    if preview:
+        plants = plants.select_related("pending_revision")
+    page = Paginator(plants, 24).get_page(request.GET.get("page"))
+    records = []
+    for plant in page.object_list:
+        revision = getattr(plant, "pending_revision", None) if preview else None
+        record = staged_plant(plant, revision) if preview else plant
+        removed_ids = set(revision.data.get("_delete_image_ids", [])) if revision else set()
+        record.repository_image = next((photo for photo in plant.repository_images if photo.pk not in removed_ids), None)
+        records.append(record)
+    page.object_list = records
+    return {"project": project, "program": project.program, "query": query, "plants": page, "preview": preview}
 
 
 @require_GET
@@ -246,7 +262,7 @@ def team_project_edit(request, pk=None, program_pk=None):
 @require_GET
 def team_program_preview(request, pk):
     program = get_object_or_404(workspace_programs(request.user), pk=pk)
-    response = render(request, "programs/detail.html", {"program": program, "projects": workspace_projects(request.user).filter(program=program), "preview": True})
+    response = render(request, "programs/detail.html", {"program": program, "projects": workspace_projects(request.user).filter(program=program), "preview": True, "preview_base": "team/research_preview_base.html"})
     response["Cache-Control"] = "private, no-store"
     return response
 
@@ -255,8 +271,8 @@ def team_program_preview(request, pk):
 @require_GET
 def team_project_preview(request, pk):
     project = get_object_or_404(workspace_projects(request.user), pk=pk)
-    context = project_context(project, request, scoped_plants(request.user).filter(project=project))
-    context["preview"] = True
+    context = project_context(project, request, scoped_plants(request.user).filter(project=project), preview=True)
+    context["preview_base"] = "team/research_preview_base.html"
     response = render(request, "programs/project.html", context)
     response["Cache-Control"] = "private, no-store"
     return response
@@ -313,6 +329,7 @@ def team_project_publish_all(request, project_pk):
                     approve_revision(plant, revision, True)
                     count += 1
                 elif not plant.is_published:
+                    validate_plant_gallery(plant, None)
                     plant.is_published = True
                     plant.full_clean()
                     plant.save(update_fields=["is_published", "updated_at"])
@@ -331,6 +348,36 @@ def pending_gallery(plant, revision):
     return gallery.exclude(pk__in=revision.data.get("_delete_image_ids", [])) if revision else gallery
 
 
+def validate_plant_gallery(plant, revision, image_forms=None, upload_count=0):
+    """Validate the resulting gallery while the caller holds the plant lock.
+
+    Count every current and staged photo, including those omitted from a stale
+    or forged formset. Replacements keep a slot; explicit removals release one.
+    No existing photo is ever removed just to satisfy the limit.
+    """
+    image_ids = set(pending_gallery(plant, revision).values_list("pk", flat=True)) if plant and plant.pk else set()
+    total = len(image_ids) + upload_count
+    seen_ids = set()
+    if image_forms is not None:
+        for image_form in image_forms.forms:
+            cleaned = image_form.cleaned_data
+            if not cleaned:
+                continue
+            image = image_form.instance
+            if image.pk:
+                if image.pk in seen_ids:
+                    raise ValidationError("Each existing plant photo must appear only once. Reload this page before saving again.")
+                seen_ids.add(image.pk)
+                if image.pk not in image_ids:
+                    raise ValidationError("The plant photos have changed. Reload this page before saving again.")
+                if cleaned.get("DELETE"):
+                    total -= 1
+            elif not cleaned.get("DELETE") and any(cleaned.get(field) for field in ("image", "image_path")):
+                total += 1
+    if total > MAX_PLANT_IMAGES:
+        raise ValidationError(f"A plant can have up to {MAX_PLANT_IMAGES} images. Remove an existing image before adding another.")
+
+
 def staged_plant(plant, revision):
     result = copy.copy(plant)
     if revision:
@@ -342,6 +389,7 @@ def staged_plant(plant, revision):
 
 def approve_revision(plant, revision, publish=True):
     """Apply text and gallery together. Caller holds a transaction/row lock."""
+    validate_plant_gallery(plant, revision)
     for field in PLANT_TEXT_FIELDS:
         if field in revision.data:
             setattr(plant, field, revision.data[field])
@@ -384,8 +432,8 @@ def team_plant_edit(request, pk=None, project_pk=None):
     # before Pillow decodes any file. An invalid batch never reaches storage.
     upload_errors = []
     incoming_files = [upload for _, uploads in request.FILES.lists() for upload in uploads]
-    if len(incoming_files) > 20:
-        upload_errors.append("Add up to 20 new images at a time.")
+    if len(incoming_files) > MAX_PLANT_IMAGES:
+        upload_errors.append(f"A plant can have up to {MAX_PLANT_IMAGES} images. Add no more than {MAX_PLANT_IMAGES} new images at a time.")
     elif sum(upload.size for upload in incoming_files) > 25 * 1024 * 1024:
         upload_errors.append("Keep the new images under 25 MB in total per save.")
     ImageFormSet = inlineformset_factory(Plant, PlantImage, form=PlantImageForm, extra=1, can_delete=True)
@@ -409,51 +457,61 @@ def team_plant_edit(request, pk=None, project_pk=None):
                     upload_errors.extend(f"{upload.name}: {message}" for message in error.messages)
         if valid_form and valid_images and valid_names and not upload_errors:
             names_text = serialize_local_names(local_names) if has_local_rows else request.POST.get("local_names", local_text)
-            with transaction.atomic():
-                ResearchProject.objects.select_for_update().get(pk=project.pk)
-                is_new = plant.pk is None
-                if is_new:
-                    form.ensure_slug()
-                    plant = form.save(commit=False)
-                    plant.local_names = names_text
-                    plant.is_published = False
-                    plant.save()
-                locked = Plant.objects.select_for_update().get(pk=plant.pk)
-                revision, _ = PlantRevision.objects.get_or_create(plant=locked)
-                data = {field: form.cleaned_data.get(field, getattr(form.instance, field)) for field in PLANT_TEXT_FIELDS}
-                data["slug"] = locked.slug
-                data["local_names"] = names_text
-                data["_delete_image_ids"] = list(revision.data.get("_delete_image_ids", []))
-                data["_image_updates"] = dict(revision.data.get("_image_updates", {}))
-                revision.data, revision.submitted_by = data, request.user
-                revision.save()
-                images.instance = locked
-                changed_images = images.save(commit=False)
-                for deleted in images.deleted_objects:
-                    if deleted.revision_id:
-                        deleted.delete()
-                    else:
-                        data["_delete_image_ids"].append(deleted.pk)
-                for image in changed_images:
-                    if image.pk and image.revision_id is None:
-                        image_form = next(f for f in images.initial_forms if f.instance.pk == image.pk)
-                        if "image" in image_form.changed_data or "image_path" in image_form.changed_data:
-                            data["_delete_image_ids"].append(image.pk)
-                            image = PlantImage(plant=locked, revision=revision, image=image.image, image_path=image.image_path, **{field: getattr(image, field) for field in IMAGE_META_FIELDS})
-                            image.save()
+            try:
+                with transaction.atomic():
+                    ResearchProject.objects.select_for_update().get(pk=project.pk)
+                    locked = Plant.objects.select_for_update().get(pk=plant.pk) if plant.pk else None
+                    current_revision = PlantRevision.objects.select_for_update().filter(plant=locked).first() if locked else None
+                    # Recheck after obtaining the locks: another editor may have
+                    # added a staged photo since this form was opened/validated.
+                    validate_plant_gallery(locked, current_revision, images, len(prepared_images))
+                    if locked is None:
+                        form.ensure_slug()
+                        plant = form.save(commit=False)
+                        plant.local_names = names_text
+                        plant.is_published = False
+                        plant.save()
+                        locked = Plant.objects.select_for_update().get(pk=plant.pk)
+                    revision, _ = PlantRevision.objects.get_or_create(plant=locked)
+                    # Fields removed from the team form retain their latest saved
+                    # values, including safety notes in a historical revision.
+                    data = {field: form.cleaned_data[field] if field in form.cleaned_data else revision.data.get(field, getattr(locked, field)) for field in PLANT_TEXT_FIELDS}
+                    data["slug"] = locked.slug
+                    data["local_names"] = names_text
+                    data["_delete_image_ids"] = list(revision.data.get("_delete_image_ids", []))
+                    data["_image_updates"] = dict(revision.data.get("_image_updates", {}))
+                    revision.data, revision.submitted_by = data, request.user
+                    revision.save()
+                    images.instance = locked
+                    changed_images = images.save(commit=False)
+                    for deleted in images.deleted_objects:
+                        if deleted.revision_id:
+                            deleted.delete()
                         else:
-                            data["_image_updates"][str(image.pk)] = {field: getattr(image, field) for field in IMAGE_META_FIELDS}
-                    else:
-                        image.plant, image.revision = locked, revision
-                        image.save()
-                next_order = max(locked.images.values_list("order", flat=True), default=-1) + 1
-                for offset, image in enumerate(prepared_images):
-                    PlantImage.objects.create(plant=locked, revision=revision, image=image, order=next_order + offset)
-                revision.data = data
-                revision.save(update_fields=["data", "updated_at"])
-            messages.success(request, "Plant saved. Use Publish all in the repository when the saved records are ready." if can_publish(request.user, Plant) else "Plant saved for review. Your publisher can publish the saved records from the repository.")
-            return redirect("team-plants", project_pk=project.pk)
-    return render(request, "team/plant_edit.html", {"plant": plant, "project": project, "form": form, "images": images, "local_names": local_names, "pending": revision, "upload_errors": upload_errors})
+                            data["_delete_image_ids"].append(deleted.pk)
+                    for image in changed_images:
+                        if image.pk and image.revision_id is None:
+                            image_form = next(f for f in images.initial_forms if f.instance.pk == image.pk)
+                            if "image" in image_form.changed_data or "image_path" in image_form.changed_data:
+                                data["_delete_image_ids"].append(image.pk)
+                                image = PlantImage(plant=locked, revision=revision, image=image.image, image_path=image.image_path, **{field: getattr(image, field) for field in IMAGE_META_FIELDS})
+                                image.save()
+                            else:
+                                data["_image_updates"][str(image.pk)] = {field: getattr(image, field) for field in IMAGE_META_FIELDS}
+                        else:
+                            image.plant, image.revision = locked, revision
+                            image.save()
+                    next_order = max(locked.images.values_list("order", flat=True), default=-1) + 1
+                    for offset, image in enumerate(prepared_images):
+                        PlantImage.objects.create(plant=locked, revision=revision, image=image, order=next_order + offset)
+                    revision.data = data
+                    revision.save(update_fields=["data", "updated_at"])
+            except ValidationError as error:
+                upload_errors.extend(error.messages)
+            else:
+                messages.success(request, "Plant saved. Use Publish all in the repository when the saved records are ready." if can_publish(request.user, Plant) else "Plant saved for review. Your publisher can publish the saved records from the repository.")
+                return redirect("team-plants", project_pk=project.pk)
+    return render(request, "team/plant_edit.html", {"plant": plant, "project": project, "form": form, "images": images, "local_names": local_names, "pending": revision, "upload_errors": upload_errors, "max_plant_images": MAX_PLANT_IMAGES})
 
 
 @login_required
@@ -467,7 +525,7 @@ def team_plant_preview(request, pk):
             for field, value in revision.data.get("_image_updates", {}).get(str(image.pk), {}).items():
                 if field in IMAGE_META_FIELDS:
                     setattr(image, field, value)
-    response = render(request, "programs/plant_detail.html", {"plant": staged_plant(plant, revision), "project": plant.project, "program": plant.project.program, "images": images, "preview": True})
+    response = render(request, "programs/plant_detail.html", {"plant": staged_plant(plant, revision), "project": plant.project, "program": plant.project.program, "images": images, "preview": True, "preview_base": "team/research_preview_base.html"})
     response["Cache-Control"] = "private, no-store"
     return response
 
@@ -480,6 +538,7 @@ def team_plant_review(request, pk):
     plant = get_object_or_404(scoped_plants(request.user), pk=pk)
     try:
         with transaction.atomic():
+            ResearchProject.objects.select_for_update().get(pk=plant.project_id)
             locked = Plant.objects.select_for_update().get(pk=plant.pk)
             revision = get_object_or_404(PlantRevision, plant=locked)
             if request.POST.get("action") == "reject":

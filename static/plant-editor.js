@@ -58,6 +58,10 @@
   const status = editor.querySelector('[data-image-status]');
   // A regular multiple-file picker remains usable when DataTransfer is absent.
   if (!input || !previews || typeof DataTransfer === 'undefined') return;
+  const maxImages = Number(editor.dataset.maxImages) || 3;
+  const existingCount = () => Array.from(editor.querySelectorAll('[data-existing-image]'))
+    .filter((item) => !item.querySelector('input[name$="-DELETE"]')?.checked).length;
+  const limitMessage = () => `A plant can have up to ${maxImages} images. Remove an existing or selected image to add another.`;
   let selected = [];
   let objectUrls = [];
   const sync = () => {
@@ -86,7 +90,10 @@
       item.append(image, filename, remove);
       previews.appendChild(item);
     });
-    status.textContent = selected.length ? `${selected.length} new image${selected.length === 1 ? '' : 's'} ready to save. Choose again to add more.` : '';
+    const count = existingCount() + selected.length;
+    status.textContent = count > maxImages ? limitMessage() :
+      selected.length ? `${selected.length} new image${selected.length === 1 ? '' : 's'} ready to save. ${count} of ${maxImages} images selected.` : '';
+
   };
   input.addEventListener('change', () => {
     const additions = Array.from(input.files);
@@ -101,13 +108,23 @@
       status.textContent = "Choose up to 25 MB of new images per save. Save these before adding more.";
       return;
     }
-    if (combined.length > 20) {
+    if (existingCount() + combined.length > maxImages) {
       sync();
-      status.textContent = "Add up to 20 new images at a time. Save these before adding more.";
+      status.textContent = limitMessage();
       return;
     }
     selected = combined;
     sync();
   });
-  window.addEventListener('pagehide', () => objectUrls.forEach((url) => URL.revokeObjectURL(url)), {once: true});
+  editor.querySelectorAll('[data-existing-image] input[name$="-DELETE"]').forEach((checkbox) => {
+    checkbox.addEventListener('change', sync);
+  });
+  editor.addEventListener('submit', (event) => {
+    if (existingCount() + selected.length > maxImages) {
+      event.preventDefault();
+      status.textContent = limitMessage();
+      input.focus();
+    }
+  });
+  window.addEventListener('pagehide' , () => objectUrls.forEach((url) => URL.revokeObjectURL(url)), {once: true});
 })();

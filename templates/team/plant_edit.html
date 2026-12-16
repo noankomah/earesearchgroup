@@ -10,7 +10,7 @@
 </nav>
 <h1>{% if plant.pk %}Edit {{ plant.common_name }}{% else %}Add plant{% endif %}</h1>
 {% if pending %}<p class="team-notice">This form includes the latest saved changes awaiting publication.</p>{% endif %}
-<form class="team-edit plant-editor" method="post" enctype="multipart/form-data" data-plant-editor>
+<form class="team-edit plant-editor" method="post" enctype="multipart/form-data" data-plant-editor data-max-images="{{ max_plant_images }}">
   {% csrf_token %}{{ form.non_field_errors }}{{ form.project }}{{ form.project.errors }}
   <div class="plant-basic-fields">
     <p>{{ form.common_name.errors }}{{ form.common_name.label_tag }}{{ form.common_name }}</p>
@@ -29,10 +29,11 @@
     </div>
   </details>
   {% include 'team/_plant_optional_field.html' with field=form.family %}
+  {% include 'team/_plant_optional_field.html' with field=form.habitat %}
   {% include 'team/_plant_optional_field.html' with field=form.description %}
   {% include 'team/_plant_optional_field.html' with field=form.documented_uses %}
-  {% include 'team/_plant_optional_field.html' with field=form.habitat %}
-  {% include 'team/_plant_optional_field.html' with field=form.safety_notes %}
+  {% include 'team/_plant_optional_field.html' with field=form.cultivation %}
+  {% include 'team/_plant_optional_field.html' with field=form.preparation %}
   {% include 'team/_plant_optional_field.html' with field=form.references %}
   {% include 'team/_plant_optional_field.html' with field=form.order %}
 
@@ -42,7 +43,7 @@
     {{ images.management_form }}{{ images.non_form_errors }}
     <div class="plant-existing-images">
       {% for image_form in images %}
-        <div class="plant-gallery-item{% if not image_form.instance.pk %} plant-unused-image-form{% endif %}">
+        <div class="plant-gallery-item{% if not image_form.instance.pk %} plant-unused-image-form{% endif %}"{% if image_form.instance.pk %} data-existing-image{% endif %}>
           {% for hidden in image_form.hidden_fields %}{{ hidden }}{% endfor %}
           {{ image_form.image_path.as_hidden }}{{ image_form.caption.as_hidden }}{{ image_form.alt_text.as_hidden }}{{ image_form.credit.as_hidden }}{{ image_form.order.as_hidden }}
           {% if image_form.instance.pk %}
@@ -54,13 +55,13 @@
       {% endfor %}
     </div>
     <div class="plant-new-images" data-image-previews></div>
-    <label for="plant-images" class="plant-upload-label">Add image</label>
+    <label for="plant-images" class="plant-upload-label">Add images (up to {{ max_plant_images }} per plant)</label>
     <input id="plant-images" name="plant_images" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/tiff,image/bmp" multiple data-image-input>
     <p class="helptext" data-image-status role="status" aria-live="polite"></p>
     <noscript><p class="helptext">Select all new images together when JavaScript is disabled.</p></noscript>
   </section>
   <div class="plant-save-actions"><button class="btn btn-primary" type="submit">Save plant</button><a href="{% url 'team-project-home' project.pk %}">Back to {{ project.title }}</a></div>
 </form>
-{% if plant.pk %}<p><a href="{% url 'team-plant-preview' plant.pk %}">Preview latest saved changes</a></p>{% endif %}
-<script src="{% static 'plant-editor.js' %}?v=1" defer></script>
+{% if plant.pk %}<p><a href="{% url 'team-plant-preview' plant.pk %}">View saved record</a></p>{% endif %}
+<script src="{% static 'plant-editor.js' %}?v=2" defer></script>
 {% endblock %}

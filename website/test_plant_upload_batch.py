@@ -67,21 +67,21 @@ class PlantUploadBatchTests(TestCase):
     def test_count_limit_includes_multiple_uploads_and_legacy_inline_fields(self):
         data = self.data(**{"images-TOTAL_FORMS": 1, "images-0-image": self.image("legacy.png"),
                             "images-0-order": 0,
-                            "plant_images": [self.image(f"new-{index}.png") for index in range(20)]})
-        self.assert_rejected_before_decoding(data, "20 new images")
+                            "plant_images": [self.image(f"new-{index}.png") for index in range(3)]})
+        self.assert_rejected_before_decoding(data, "3 new images")
 
     def test_count_limit_also_covers_legacy_only_and_repeated_legacy_field_uploads(self):
         for repeated_field in [False, True]:
             with self.subTest(repeated_field=repeated_field):
-                data = self.data(**{"images-TOTAL_FORMS": 1 if repeated_field else 21})
+                data = self.data(**{"images-TOTAL_FORMS": 1 if repeated_field else 4})
                 if repeated_field:
-                    data["images-0-image"] = [self.image(f"legacy-{index}.png") for index in range(21)]
+                    data["images-0-image"] = [self.image(f"legacy-{index}.png") for index in range(4)]
                     data["images-0-order"] = 0
                 else:
-                    for index in range(21):
+                    for index in range(4):
                         data[f"images-{index}-image"] = self.image(f"legacy-{index}.png")
                         data[f"images-{index}-order"] = index
-                self.assert_rejected_before_decoding(data, "20 new images")
+                self.assert_rejected_before_decoding(data, "3 new images")
 
     def test_combined_25mb_limit_counts_both_batch_and_legacy_fields_before_decoding(self):
         # Each source is below the individual 10 MB cap; together they exceed
@@ -94,7 +94,7 @@ class PlantUploadBatchTests(TestCase):
 
     def test_malformed_last_image_rejects_complete_mixed_batch_without_writing(self):
         data = self.data(**{"images-TOTAL_FORMS": 1, "images-0-image": self.image("legacy-valid.png"), "images-0-order": 0,
-                            "plant_images": [self.image("first-valid.png"), self.image("second-valid.png"),
+                            "plant_images": [self.image("first-valid.png"),
                                              SimpleUploadedFile("last-invalid.png", b"not an image", content_type="image/png")]})
         response = self.client.post(self.create_url(), data)
         self.assertContains(response, "last-invalid.png")

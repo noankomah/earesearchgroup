@@ -70,3 +70,8 @@
 .team-publish-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.25rem; margin: 1.25rem 0; border: 1px solid #c7dacb; border-radius: .5rem; background: #eaf2eb; }
 .team-publish-bar h2 { font-size: 1.05rem; margin-bottom: .25rem; }
 .team-publish-bar p, .team-publish-bar form { margin: 0; }
+
+/* Saved research records remain within the team workspace. */
+.team-workspace .feature-container { width: 100%; }
+.team-workspace .feature-hero { margin: 1rem 0 1.5rem; padding: 1.25rem 0; background: none; }
+.team-workspace .feature-hero h1 { font-size: 2rem; }

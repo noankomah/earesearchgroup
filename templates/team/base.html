@@ -1,6 +1,6 @@
 {% load static %}<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Team workspace{% endblock %} | EA Research Group</title><link rel="stylesheet" href="{% static 'assets/css/index.css' %}"><link rel="stylesheet" href="{% static 'team.css' %}?v=6">{% include "includes/favicon.html" %}</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Team workspace{% endblock %} | EA Research Group</title><link rel="stylesheet" href="{% static 'assets/css/index.css' %}"><link rel="stylesheet" href="{% static 'team.css' %}?v=7">{% include "includes/favicon.html" %}{% block workspace_head %}{% endblock %}</head>
 <body class="team-workspace">
 <header class="site-header"><div class="container header-inner">
   <a class="brand" href="{% if program_workspace_home %}{{ program_workspace_home }}{% else %}{% url 'team-dashboard' %}{% endif %}"><span class="brand-text"><strong>EA Research Group</strong><small>{{ program_workspace_title|default:"Team workspace" }}</small></span></a>
