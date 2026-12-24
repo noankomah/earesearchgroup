@@ -22,13 +22,6 @@
       "value": "EARG is a platform for research mentorship, academic excellence and development. We supports young scholars to grow as researchers, professionals and problem-solvers\n              through structured mentorship, applied research experience and community-focused scientific work."
     },
     {
-      "key": "about-text-004",
-      "page": "about",
-      "label": "01",
-      "kind": "text",
-      "value": "01"
-    },
-    {
       "key": "about-text-005",
       "page": "about",
       "label": "What we are",
@@ -41,13 +34,6 @@
       "label": "Effective Altruist Research Group is a non-profit, non-governmental, non-political and non-religious organization based in Tamale, Ghana.",
       "kind": "text",
       "value": "Effective Altruist Research Group is a non-profit, non-governmental,\n                non-political and non-religious organization based in Tamale, Ghana."
-    },
-    {
-      "key": "about-text-007",
-      "page": "about",
-      "label": "02",
-      "kind": "text",
-      "value": "02"
     },
     {
       "key": "about-text-008",
